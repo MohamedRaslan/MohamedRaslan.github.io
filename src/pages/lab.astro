@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="QA Lab"
+  description="Two small interactive exercises: spot the planted defect in a snippet of code, and explore boundary values on a live slider."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow" data-reveal>Interactive</span>
+      <h1 data-reveal style="--reveal-delay:60ms">QA Lab</h1>
+      <p data-reveal style="--reveal-delay:120ms">
+        Two small exercises. The first asks you to find the defect in code the way you would in a
+        review. The second turns boundary value analysis into something you can drag.
+      </p>
+    </header>
+
+    <div class="lab-grid">
+      <section class="lab-card" data-reveal aria-labelledby="spot-title">
+        <h2 id="spot-title">Spot the bug</h2>
+        <p>Click the line that carries the defect. Two challenges, both from a task manager.</p>
+
+        <div class="snippet" data-challenge data-answer="4">
+          <div class="snippet-head">
+            <span>UTasks · tasks.js</span>
+            <span>01 / counting</span>
+          </div>
+          <ol data-lines>
+            <li>function openCount(tasks) {'{'} </li>
+            <li>  let count = 0;</li>
+            <li>  for (const task of tasks) {'{'}</li>
+            <li>    if (task.done = false) count += 1;</li>
+            <li>  {'}'}</li>
+            <li>  return count;</li>
+            <li>{'}'}</li>
+          </ol>
+          <p class="lab-feedback" data-feedback data-explain="Assignment instead of comparison: task.done = false overwrites the field and never counts.">
+            Click the line you think is wrong.
+          </p>
+        </div>
+
+        <div class="snippet" data-challenge data-answer="3">
+          <div class="snippet-head">
+            <span>UTasks · api.js</span>
+            <span>02 / readiness</span>
+          </div>
+          <ol data-lines>
+            <li>async function waitForServer(url, timeoutMs) {'{'} </li>
+            <li>  const start = Date.now();</li>
+            <li>  await new Promise((resolve) =&gt; setTimeout(resolve, 2000));</li>
+            <li>  while (Date.now() - start &lt; timeoutMs) {'{'}</li>
+            <li>    try {'{'} return await fetch(url); {'}'} catch {'{'} await sleep(250); {'}'}</li>
+            <li>  {'}'}</li>
+            <li>  throw new Error(`server not ready after ${'{'}timeoutMs{'}'}ms`);</li>
+            <li>{'}'}</li>
+          </ol>
+          <p class="lab-feedback" data-feedback data-explain="A fixed sleep stands in for a readiness check: it guesses the timing and hides the real condition.">
+            Click the line you think is wrong.
+          </p>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:10px;">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+            <span class="mono" data-lab-score style="font-size:11px;">0 / 2 caught</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-reset-lab>Reset</button>
+          </div>
+          <div aria-hidden="true">
+            <img
+              class="lab-drone"
+              src="/assets/drone-happy.png"
+              alt=""
+              width="205"
+              height="170"
+              data-lab-drone-happy
+            />
+            <img
+              class="lab-drone"
+              src="/assets/drone-alert.png"
+              alt=""
+              width="205"
+              height="170"
+              data-lab-drone-alert
+              style="opacity:0"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="lab-card" data-reveal style="--reveal-delay:100ms" aria-labelledby="bv-title">
+        <h2 id="bv-title">Boundary value explorer</h2>
+        <p>A quantity field accepts values from 1 to 100. Drag the slider and watch the verdict.</p>
+
+        <div class="slider-row">
+          <input
+            type="range"
+            min="0"
+            max="110"
+            step="1"
+            value="50"
+            data-bv-slider
+            aria-label="Value to test against the range 1 to 100"
+          />
+          <div class="bv-scale"><span>0</span><span>50</span><span>110</span></div>
+        </div>
+
+        <dl class="bv-readout">
+          <div class="bv-cell"><dt>Value</dt><dd data-bv-value>50</dd></div>
+          <div class="bv-cell"><dt>Min</dt><dd>1</dd></div>
+          <div class="bv-cell"><dt>Max</dt><dd>100</dd></div>
+        </dl>
+
+        <p class="bv-verdict" data-bv-verdict data-tone="pass">INSIDE RANGE · VALID</p>
+
+        <div class="tag-row" style="margin-top:14px;">
+          <span class="tag">0 · below</span>
+          <span class="tag">1 · min</span>
+          <span class="tag">2 · min+1</span>
+          <span class="tag">99 · max-1</span>
+          <span class="tag">100 · max</span>
+          <span class="tag">101 · above</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* ------------------------------------------------ spot the bug */
+    const challenges = Array.from(document.querySelectorAll<HTMLElement>('[data-challenge]'));
+    const scoreEl = document.querySelector<HTMLElement>('[data-lab-score]');
+    const droneHappy = document.querySelector<HTMLElement>('[data-lab-drone-happy]');
+    const droneAlert = document.querySelector<HTMLElement>('[data-lab-drone-alert]');
+
+    let caught = 0;
+
+    function react(bug: boolean) {
+      if (droneHappy) droneHappy.style.opacity = bug ? '0' : '1';
+      if (droneAlert) droneAlert.style.opacity = bug ? '1' : '0';
+      window.setTimeout(() => {
+        if (droneHappy) droneHappy.style.opacity = '1';
+        if (droneAlert) droneAlert.style.opacity = '0';
+      }, 2200);
+    }
+
+    challenges.forEach((challenge) => {
+      const answer = Number(challenge.dataset.answer ?? '0');
+      const lines = Array.from(challenge.querySelectorAll<HTMLLIElement>('[data-lines] li'));
+      const feedback = challenge.querySelector<HTMLElement>('[data-feedback]');
+      const explain = feedback?.dataset.explain ?? '';
+
+      lines.forEach((line, index) => {
+        line.addEventListener('click', () => {
+          if (challenge.dataset.solved === 'true') return;
+          const right = index + 1 === answer;
+          line.classList.add(right ? 'is-right' : 'is-wrong');
+
+          if (right) {
+            challenge.dataset.solved = 'true';
+            caught += 1;
+            if (scoreEl) scoreEl.textContent = `${caught} / ${challenges.length} caught`;
+            if (feedback) {
+              feedback.textContent = `Bug caught · ${explain}`;
+              feedback.dataset.tone = 'pass';
+            }
+            react(false);
+          } else {
+            if (feedback) {
+              feedback.textContent = 'Not this line. Read what each line promises, then try again.';
+              feedback.dataset.tone = 'bug';
+            }
+            react(true);
+          }
+        });
+      });
+    });
+
+    document.querySelector<HTMLButtonElement>('[data-reset-lab]')?.addEventListener('click', () => {
+      caught = 0;
+      if (scoreEl) scoreEl.textContent = `0 / ${challenges.length} caught`;
+      challenges.forEach((challenge) => {
+        delete challenge.dataset.solved;
+        challenge.querySelectorAll('li').forEach((line) => {
+          line.classList.remove('is-right', 'is-wrong');
+        });
+        const feedback = challenge.querySelector<HTMLElement>('[data-feedback]');
+        if (feedback) {
+          feedback.textContent = 'Click the line you think is wrong.';
+          feedback.dataset.tone = '';
+        }
+      });
+    });
+
+    /* ------------------------------------------ boundary values */
+    const slider = document.querySelector<HTMLInputElement>('[data-bv-slider]');
+    const valueEl = document.querySelector<HTMLElement>('[data-bv-value]');
+    const verdict = document.querySelector<HTMLElement>('[data-bv-verdict]');
+
+    const MIN = 1;
+    const MAX = 100;
+
+    function classify(value: number): { text: string; tone: 'pass' | 'bug' } {
+      if (value < MIN) return { text: 'BELOW MINIMUM · INVALID', tone: 'bug' };
+      if (value === MIN) return { text: 'LOWER BOUNDARY · VALID', tone: 'pass' };
+      if (value === MAX) return { text: 'UPPER BOUNDARY · VALID', tone: 'pass' };
+      if (value > MAX) return { text: 'ABOVE MAXIMUM · INVALID', tone: 'bug' };
+      if (value === MIN + 1 || value === MAX - 1) return { text: 'JUST INSIDE · VALID', tone: 'pass' };
+      return { text: 'INSIDE RANGE · VALID', tone: 'pass' };
+    }
+
+    slider?.addEventListener('input', () => {
+      const value = Number(slider.value);
+      if (valueEl) valueEl.textContent = String(value);
+      const result = classify(value);
+      if (verdict) {
+        verdict.textContent = result.text;
+        verdict.dataset.tone = result.tone;
+      }
+      if (result.tone === 'bug') react(true);
+    });
+  </script>
+</BaseLayout>

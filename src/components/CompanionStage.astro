@@ -1,0 +1,310 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div
+  class={`stage ${className}`.trim()}
+  id="companion-stage"
+  data-state="idle"
+  tabindex="0"
+  role="group"
+  aria-label="Interactive QA companion stage: a humanoid assistant, a scanner drone and a robotic arm inspecting a UI card. Press Enter or click to simulate a bug catch."
+>
+  <div class="stage-grid" aria-hidden="true"></div>
+
+  <div class="stage-hud" aria-hidden="true">
+    <span>STAGE 01 / UTASKS</span>
+    <span class="state" data-state-label>IDLE</span>
+  </div>
+
+  <div class="scanner-beam" data-beam aria-hidden="true"></div>
+
+  <div class="ui-card card-top" data-card-top>
+    <div class="card-bob">
+      <div class="bar" style="width:66%"></div>
+      <div class="bar" style="width:92%"></div>
+      <div class="bar" style="width:47%"></div>
+      <span class="card-pill" data-pill>UTasks // READY</span>
+    </div>
+  </div>
+
+  <div class="ui-card card-bottom" aria-hidden="true">
+    <div class="card-bob">
+      <div class="bar" style="width:54%"></div>
+      <div class="bar" style="width:88%"></div>
+      <span class="card-pill is-pass">VERIFIED // PASS ✓</span>
+    </div>
+  </div>
+
+  <div class="parallax parallax-humanoid" data-depth="0.55">
+    <img
+      class="layer layer-humanoid sprite-happy"
+      src="/assets/humanoid-happy.png"
+      alt="Cute chibi humanoid QA assistant"
+      width="245"
+      height="305"
+      decoding="async"
+    />
+    <img
+      class="layer layer-humanoid sprite-alt"
+      src="/assets/humanoid-alert.png"
+      alt=""
+      width="245"
+      height="305"
+      decoding="async"
+      aria-hidden="true"
+    />
+  </div>
+
+  <div class="parallax parallax-drone" data-depth="1">
+    <img
+      class="layer layer-drone sprite-happy"
+      src="/assets/drone-happy.png"
+      alt="Cute scanner micro-drone"
+      width="205"
+      height="170"
+      decoding="async"
+    />
+    <img
+      class="layer layer-drone sprite-alt"
+      src="/assets/drone-alert.png"
+      alt=""
+      width="205"
+      height="170"
+      decoding="async"
+      aria-hidden="true"
+    />
+  </div>
+
+  <div class="parallax parallax-arm" data-depth="0.3">
+    <div class="arm-state" data-arm-state>
+      <img
+        class="layer layer-arm"
+        src="/assets/robotic-arm-cute.png"
+        alt="Cute robotic inspection arm"
+        width="250"
+        height="250"
+        decoding="async"
+      />
+    </div>
+  </div>
+</div>
+
+<script>
+  import { animate } from 'motion';
+
+  type StageState = 'idle' | 'scan' | 'bug' | 'pass';
+
+  const stage = document.getElementById('companion-stage');
+
+  if (stage) {
+    const pill = stage.querySelector<HTMLElement>('[data-pill]');
+    const cardTop = stage.querySelector<HTMLElement>('[data-card-top]');
+    const beam = stage.querySelector<HTMLElement>('[data-beam]');
+    const armState = stage.querySelector<HTMLElement>('[data-arm-state]');
+    const stateLabel = stage.querySelector<HTMLElement>('[data-state-label]');
+    const caption = document.querySelector<HTMLElement>('[data-stage-caption]');
+    const captionText = document.querySelector<HTMLElement>('[data-caption-text]');
+    const simulate = document.querySelector<HTMLButtonElement>('[data-simulate-bug]');
+    const droneHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-drone');
+    const humanHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-humanoid');
+    const armImg = stage.querySelector<HTMLElement>('.layer-arm');
+    const layers = Array.from(stage.querySelectorAll<HTMLElement>('.parallax'));
+
+    const DURATION: Record<StageState, number> = {
+      idle: 2200,
+      scan: 2600,
+      bug: 2300,
+      pass: 2700,
+    };
+
+    const COPY: Record<StageState, string> = {
+      idle: 'Idle hover · companions breathe, pointer drives depth',
+      scan: 'Active scan · cyan cone sweeping the card',
+      bug: 'Bug spotted · DEFECT DETECTED · arm isolating the card',
+      pass: 'Verified pass · emerald green · cycle restarts',
+    };
+
+    const reduced = () => document.documentElement.getAttribute('data-reduced') === 'true';
+
+    let current: StageState = 'idle';
+    let timer = 0;
+    let loops: Array<{ stop: () => void }> = [];
+    let beamLoop: { stop: () => void } | null = null;
+
+    function resetTransforms() {
+      requestAnimationFrame(() => {
+        [droneHappy, humanHappy, armImg].forEach((el) => {
+          if (el) el.style.transform = 'none';
+        });
+        if (beam) {
+          beam.style.transform = 'rotate(0deg)';
+          beam.style.opacity = '0.28';
+        }
+      });
+    }
+
+    function stopLoops() {
+      loops.forEach((loop) => loop.stop());
+      loops = [];
+      resetTransforms();
+    }
+
+    function startLoops() {
+      stopLoops();
+      if (reduced()) return;
+      if (droneHappy) {
+        loops.push(
+          animate(
+            droneHappy,
+            { y: [0, -10, 0], rotate: [-2, 2, -2] },
+            { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
+          ),
+        );
+      }
+      if (humanHappy) {
+        loops.push(
+          animate(
+            humanHappy,
+            { y: [0, -4, 0], scaleY: [1, 1.015, 1] },
+            { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
+          ),
+        );
+      }
+      if (armImg) {
+        loops.push(
+          animate(armImg, { rotate: [-2, 3, -2] }, { duration: 6, repeat: Infinity, ease: 'easeInOut' }),
+        );
+      }
+    }
+
+    function stopBeam() {
+      beamLoop?.stop();
+      beamLoop = null;
+      if (beam) {
+        beam.style.transform = 'rotate(0deg)';
+        beam.style.opacity = '0.28';
+        requestAnimationFrame(() => {
+          if (beam) beam.style.transform = 'rotate(0deg)';
+        });
+      }
+    }
+
+    function startBeam() {
+      if (beamLoop || !beam || reduced()) return;
+      beamLoop = animate(
+        beam,
+        { rotate: [-6, 8, -6], opacity: [0.62, 0.96, 0.62] },
+        { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+      );
+    }
+
+    function apply(next: StageState) {
+      current = next;
+      stage.dataset.state = next;
+      if (caption) caption.dataset.state = next;
+
+      if (stateLabel) {
+        stateLabel.textContent =
+          next === 'idle'
+            ? 'IDLE'
+            : next === 'scan'
+              ? 'SCANNING'
+              : next === 'bug'
+                ? 'DEFECT DETECTED'
+                : 'VERIFIED';
+      }
+
+      if (pill) {
+        pill.classList.toggle('is-bug', next === 'bug');
+        pill.classList.toggle('is-pass', next === 'pass');
+        pill.textContent =
+          next === 'bug'
+            ? 'DEFECT DETECTED [!]'
+            : next === 'pass'
+              ? 'VERIFIED // PASS ✓'
+              : next === 'scan'
+                ? 'UTasks // SCANNING'
+                : 'UTasks // READY';
+      }
+
+      if (cardTop) {
+        cardTop.style.transform =
+          next === 'bug' ? 'translate3d(16px, -12px, 0) rotate(4deg)' : 'translate3d(0, 0, 0) rotate(0deg)';
+      }
+
+      if (armState) {
+        armState.style.transform =
+          next === 'bug' ? 'rotate(9deg) translateY(-10px)' : 'rotate(0deg) translateY(0)';
+      }
+
+      if (next === 'scan') startBeam();
+      else stopBeam();
+
+      if (captionText) captionText.textContent = COPY[next];
+
+      window.clearTimeout(timer);
+      if (!reduced()) {
+        timer = window.setTimeout(() => advance(), DURATION[next]);
+      }
+    }
+
+    function advance() {
+      const order: StageState[] = ['idle', 'scan', 'bug', 'pass'];
+      const index = order.indexOf(current);
+      const next = order[(index + 1) % order.length] ?? 'idle';
+      apply(next);
+    }
+
+    function simulateBug() {
+      if (current === 'bug') return;
+      apply('bug');
+    }
+
+    stage.addEventListener('click', simulateBug);
+    stage.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        simulateBug();
+      }
+    });
+    simulate?.addEventListener('click', simulateBug);
+
+    /* 2.5D pointer parallax: each layer moves at its own depth */
+    stage.addEventListener('pointermove', (event) => {
+      if (reduced()) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      layers.forEach((layer) => {
+        const depth = Number(layer.dataset.depth ?? '0.5');
+        layer.style.transform = `translate3d(${(-nx * 30 * depth).toFixed(2)}px, ${(-ny * 22 * depth).toFixed(2)}px, 0)`;
+      });
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      layers.forEach((layer) => {
+        layer.style.transform = 'translate3d(0, 0, 0)';
+      });
+    });
+
+    window.addEventListener('motionpref', () => {
+      if (reduced()) {
+        stopLoops();
+        stopBeam();
+        window.clearTimeout(timer);
+        apply(current);
+      } else {
+        startLoops();
+        apply(current);
+      }
+    });
+
+    startLoops();
+    apply('idle');
+  }
+</script>

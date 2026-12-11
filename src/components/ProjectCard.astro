@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  delay?: number;
+}
+
+const { project, delay = 0 } = Astro.props;
+const { title, summary, tags, icon, categoryLabel } = project.data;
+---
+
+<a
+  class="project-card"
+  href={`/projects/${project.id}/`}
+  data-reveal
+  style={`--reveal-delay:${delay}ms`}
+>
+  <img class="icon" src={icon} alt="" width="44" height="44" loading="lazy" />
+  <span class="eyebrow">{categoryLabel}</span>
+  <h3>{title}</h3>
+  <p>{summary}</p>
+  <div class="tag-row">
+    {tags.map((tag) => <span class="tag">{tag}</span>)}
+  </div>
+  <span class="more">Read case study →</span>
+</a>

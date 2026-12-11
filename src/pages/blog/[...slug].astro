@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, tags, sample } = post.data;
+
+const fmt = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<BaseLayout title={title} description={description} ogType="article" publishedTime={date.toISOString()}>
+  <div class="container">
+    <div class="post-layout">
+      <article>
+        <header style="margin-bottom: 26px;">
+          <a class="eyebrow" href="/blog">← All posts</a>
+          <h1 style="margin: 16px 0 12px; font-size: clamp(1.9rem, 3.4vw, 2.6rem);">{title}</h1>
+          <div class="tag-row" style="align-items:center;">
+            <span class="mono" style="font-size:11px;">{fmt.format(date)}</span>
+            {tags.map((tag) => <span class="tag">{tag}</span>)}
+            {sample && <span class="tag" style="color:#FBBF24;border-color:rgba(245,158,11,0.4);">sample draft</span>}
+          </div>
+        </header>
+
+        {sample && (
+          <p class="empty-note" style="margin-bottom:24px;">
+            This is a starter draft that ships with the site. Replace it with your own writing in
+            <code>src/content/blog/</code>.
+          </p>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div class="cv-actions no-print">
+          <a class="btn btn-ghost" href="/blog">← Back to blog</a>
+        </div>
+      </article>
+
+      {toc.length > 0 && (
+        <aside class="toc no-print" aria-label="Table of contents">
+          <h2>On this page</h2>
+          <ol>
+            {toc.map((heading) => (
+              <li class={`depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
+    </div>
+  </div>
+</BaseLayout>

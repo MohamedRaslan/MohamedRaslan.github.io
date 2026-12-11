@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { cv, showsAnyOrganisation } from '../data/cv';
+
+const dateRange = (start: string, end: string) =>
+  start && end ? `${start} – ${end}` : start || end;
+
+const metaFor = (role: (typeof cv.roles)[number]) =>
+  [role.showOrganisation ? role.organisation : '', role.location, dateRange(role.start, role.end)]
+    .filter((part) => part && part.trim() !== '')
+    .join(' · ');
+
+const kindLabel: Record<string, string> = {
+  role: '',
+  freelance: 'Freelance',
+  training: 'Training',
+};
+---
+
+<BaseLayout
+  title="CV"
+  description="Curriculum vitae of Mohamed Raslan, software test automation engineer in Cairo: test automation frameworks, CI/CD pipelines, API and manual testing."
+>
+  <!--
+    Employer names are gated per role by `showOrganisation` in src/data/cv.ts.
+    Set it to false on a role and the meta line closes up; the layout does not move.
+    All recommendations live in the same file and are intentionally not rendered.
+  -->
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow" data-reveal>Curriculum vitae</span>
+      <h1 data-reveal style="--reveal-delay:60ms">{cv.name}</h1>
+      <p style="color:var(--color-cyan); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;" data-reveal>
+        {cv.headline}
+      </p>
+      <div class="cv-actions" data-reveal style="--reveal-delay:120ms">
+        <button class="btn btn-primary" type="button" data-print>Print / Save as PDF</button>
+        <a class="btn btn-ghost" href={cv.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-ghost" href={cv.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="btn btn-ghost" href={`mailto:${cv.email}`}>{cv.email}</a>
+      </div>
+      <p class="mono" style="margin-top:14px; text-transform:none; letter-spacing:0.02em; font-size:12px;" data-reveal>
+        {cv.location} · {cv.phone}
+      </p>
+    </header>
+
+    <div class="cv-layout">
+      <div>
+        <section class="cv-block" data-reveal>
+          <h2>Profile</h2>
+          {cv.summary.map((paragraph) => (
+            <p style="margin-bottom:10px;">{paragraph}</p>
+          ))}
+
+          <h2 style="margin-top:26px;">Experience</h2>
+
+          <div class="timeline">
+            {cv.roles.map((role) => (
+              <div class="timeline-item">
+                <h3>{role.title}</h3>
+                <p class="role-meta" style="margin-top:4px;">
+                  {metaFor(role)}
+                  {kindLabel[role.kind] && <span class="tag">{kindLabel[role.kind]}</span>}
+                </p>
+                {role.summary && <p style="margin-top:8px; font-size:14.5px;">{role.summary}</p>}
+                {role.bullets.length > 0 && (
+                  <ul>
+                    {role.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+                {role.stack.length > 0 && (
+                  <div class="tag-row" style="margin-top:10px;">
+                    {role.stack.map((item) => (
+                      <span class="tag">{item}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="cv-block" data-reveal style="--reveal-delay:80ms">
+          <h2>Core skills</h2>
+          <div class="stack-pills">
+            {cv.stack.map((item) => <span class="tag">{item}</span>)}
+          </div>
+        </section>
+
+        <section class="cv-block" data-reveal style="--reveal-delay:140ms">
+          <h2>ISTQB certifications</h2>
+          <ul class="cert-list">
+            {cv.certifications.map((cert) => (
+              <li>
+                <span class="check" aria-hidden="true">✓</span>
+                <span>
+                  {cert.name}
+                  {(cert.date || cert.credentialId) && (
+                    <>
+                      <br />
+                      <span class="placeholder">
+                        {[cert.date, cert.credentialId].filter(Boolean).join(' · ')}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="cv-block" data-reveal style="--reveal-delay:200ms">
+          <h2>Education</h2>
+          {cv.education.map((entry) => (
+            <div style="margin-bottom:16px;">
+              <p style="color:var(--color-ink); font-weight:600;">{entry.programme}</p>
+              <p class="placeholder" style="margin-top:4px;">
+                {[entry.institution, entry.years].filter(Boolean).join(' · ')}
+              </p>
+              {entry.detail && <p style="margin-top:6px; font-size:13.5px;">{entry.detail}</p>}
+            </div>
+          ))}
+        </section>
+
+        <section class="cv-block" data-reveal style="--reveal-delay:260ms">
+          <h2>Languages</h2>
+          <div class="stack-pills">
+            {cv.languages.map((language) => (
+              <span class="tag">{language.name} · {language.level}</span>
+            ))}
+          </div>
+        </section>
+
+        <section class="cv-block" data-reveal style="--reveal-delay:320ms">
+          <h2>Projects</h2>
+          <p style="font-size:14px;">
+            <a href="/projects/pytest-qatouch/" style="color:var(--color-cyan);">pytest-qatouch</a>
+            · a pytest plugin that uploads automation results to a test case management system.
+          </p>
+          <p style="font-size:14px; margin-top:8px;">
+            <a href="/projects/utasks/" style="color:var(--color-cyan);">UTasks</a>
+            · a Todoist clone built for practising testing and test automation.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</BaseLayout>

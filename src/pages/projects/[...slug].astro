@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, tags, categoryLabel, icon } = project.data;
+---
+
+<BaseLayout title={title} description={summary} ogType="article">
+  <div class="container">
+    <header class="page-head">
+      <a class="eyebrow" href="/projects">← All projects</a>
+      <div style="display:flex; align-items:center; gap:14px; margin-top:18px;" data-reveal>
+        <img src={icon} alt="" width="52" height="52" />
+        <div>
+          <span class="eyebrow">{categoryLabel}</span>
+          <h1 style="margin:6px 0 0;">{title}</h1>
+        </div>
+      </div>
+      <p data-reveal style="margin-top:14px; --reveal-delay:80ms;">{summary}</p>
+      <div class="tag-row" style="margin-top:16px;" data-reveal>
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <article class="prose" style="padding-block: 26px 40px;" data-reveal>
+      <Content />
+    </article>
+
+    <div class="cv-actions no-print">
+      <a class="btn btn-ghost" href="/projects">← Back to projects</a>
+      <a class="btn btn-ghost" href="/cv">View CV →</a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompanionStage from '../components/CompanionStage.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const description =
+  'Mohamed Raslan, software test automation engineer in Cairo: test automation framework design, CI/CD execution pipelines, debugging and root-cause investigation.';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Mohamed Raslan',
+  jobTitle: 'Software Test Automation Engineer',
+  url: 'https://mohamedraslan.github.io/',
+  sameAs: [
+    'https://github.com/MohamedRaslan',
+    'https://www.linkedin.com/in/mohamedalyraslan',
+  ],
+  address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Ain Shams University',
+  },
+  knowsAbout: ['Test automation', 'Playwright', 'pytest', 'CI/CD', 'API testing', 'Robotics'],
+};
+---
+
+<BaseLayout title="Mohamed Raslan — Software Test Automation Engineer" description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+
+  <div class="container">
+    <section class="hero">
+      <div>
+        <span class="badge" data-reveal><span class="dot" aria-hidden="true"></span>SOFTWARE TEST AUTOMATION ENGINEER</span>
+        <h1 data-reveal style="--reveal-delay:60ms">Mohamed Raslan</h1>
+        <p class="hero-lead" data-reveal style="--reveal-delay:120ms">
+          Engineering reliable test automation frameworks, continuous execution pipelines and
+          root-cause quality systems, grounded in a background in robotics and automation engineering.
+        </p>
+
+        <div class="hero-cta" data-reveal style="--reveal-delay:180ms">
+          <a class="btn btn-primary" href="/cv">View CV →</a>
+          <a class="btn btn-ghost" href="/blog">Read Blog</a>
+        </div>
+
+        <dl class="hero-meta" data-reveal style="--reveal-delay:240ms">
+          <div>
+            <dt>Based in</dt>
+            <dd>Cairo, Egypt</dd>
+          </div>
+          <div>
+            <dt>Focus</dt>
+            <dd>Test automation · CI/CD</dd>
+          </div>
+          <div>
+            <dt>Background</dt>
+            <dd>B.Sc. Mechatronics</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div>
+        <CompanionStage />
+        <div class="stage-hint">
+          <button class="btn btn-ghost btn-sm" type="button" data-simulate-bug>
+            ⚡ Simulate Bug Catch
+          </button>
+          <span class="stage-caption" data-stage-caption data-state="idle">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span data-caption-text>Idle hover · companions breathe, pointer drives depth</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-label" data-reveal>Featured public projects (04)</div>
+    <div class="grid-4">
+      {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
+    </div>
+
+    <div class="section-label" data-reveal>Latest writing (03)</div>
+    <div class="grid-3">
+      {posts.map((post, index) => <PostCard post={post} delay={index * 90} />)}
+    </div>
+  </div>
+</BaseLayout>

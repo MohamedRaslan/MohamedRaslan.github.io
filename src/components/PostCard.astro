@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  delay?: number;
+}
+
+const { post, delay = 0 } = Astro.props;
+const { title, description, date, tags, sample } = post.data;
+const fmt = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<a class="post-card" href={`/blog/${post.id}/`} data-reveal style={`--reveal-delay:${delay}ms`}>
+  <span class="date">
+    {fmt.format(date)}{sample ? ' · sample draft' : ''}
+  </span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="tag-row">
+    {tags.map((tag) => <span class="tag">{tag}</span>)}
+  </div>
+</a>

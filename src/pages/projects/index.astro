@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'test-automation', label: 'Test Automation' },
+  { key: 'ci-cd', label: 'CI/CD' },
+  { key: 'robotics-systems', label: 'Robotics & Systems' },
+];
+---
+
+<BaseLayout
+  title="Projects"
+  description="Public projects and case studies by Mohamed Raslan: a pytest plugin for QA Touch, a deliberately buggy practice app, a GitHub Action for background servers, and a UR10 pick and place simulation."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow" data-reveal>Work</span>
+      <h1 data-reveal style="--reveal-delay:60ms">Projects &amp; case studies</h1>
+      <p data-reveal style="--reveal-delay:120ms">
+        Four public projects. Each one exists to solve a problem I kept running into: reporting that
+        never leaves the CI log, a practice target that is too clean, a server that is running but not
+        ready, an arm that reaches the pose but not the trajectory.
+      </p>
+    </header>
+
+    <div class="filter-bar" role="group" aria-label="Filter projects by area" data-reveal>
+      {filters.map((filter) => (
+        <button
+          class="chip"
+          type="button"
+          data-filter={filter.key}
+          aria-pressed={filter.key === 'all' ? 'true' : 'false'}
+        >
+          {filter.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid-4" data-project-grid>
+      {projects.map((project, index) => (
+        <div data-category={project.data.category} data-project-item>
+          <ProjectCard project={project} delay={index * 80} />
+        </div>
+      ))}
+    </div>
+
+    <p class="empty-note" data-empty-note hidden>No projects in this area yet.</p>
+  </div>
+
+  <script>
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-project-item]'));
+    const empty = document.querySelector<HTMLElement>('[data-empty-note]');
+
+    function apply(key: string) {
+      let shown = 0;
+      items.forEach((item) => {
+        const match = key === 'all' || item.dataset.category === key;
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (empty) empty.hidden = shown > 0;
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
+        apply(chip.dataset.filter ?? 'all');
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const tagSet = new Set<string>();
+posts.forEach((post) => post.data.tags.forEach((tag) => tagSet.add(tag)));
+const tags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes on test automation, CI pipelines and test design by Mohamed Raslan."
+>
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow" data-reveal>Writing</span>
+      <h1 data-reveal style="--reveal-delay:60ms">Technical blog</h1>
+      <p data-reveal style="--reveal-delay:120ms">
+        Notes on automation, pipelines and test design. The posts below are starter drafts that ship
+        with the site; they are marked as samples and meant to be replaced.
+      </p>
+    </header>
+
+    <div class="search-box" data-reveal>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        type="search"
+        placeholder="Search posts by title, tag or text…"
+        aria-label="Search posts"
+        data-search
+      />
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filter posts by tag" data-reveal>
+      <button class="chip" type="button" data-tag="all" aria-pressed="true">All</button>
+      {tags.map((tag) => (
+        <button class="chip" type="button" data-tag={tag} aria-pressed="false">{tag}</button>
+      ))}
+    </div>
+
+    <div class="grid-3" data-post-grid>
+      {posts.map((post, index) => (
+        <div
+          data-post-item
+          data-tags={post.data.tags.join('|').toLowerCase()}
+          data-search-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+        >
+          <PostCard post={post} delay={index * 80} />
+        </div>
+      ))}
+    </div>
+
+    <p class="empty-note" data-empty-note hidden>No posts match that search.</p>
+  </div>
+
+  <script>
+    const input = document.querySelector<HTMLInputElement>('[data-search]');
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-post-item]'));
+    const empty = document.querySelector<HTMLElement>('[data-empty-note]');
+
+    let activeTag = 'all';
+    let query = '';
+
+    function apply() {
+      let shown = 0;
+      items.forEach((item) => {
+        const tags = (item.dataset.tags ?? '').split('|');
+        const text = item.dataset.searchText ?? '';
+        const tagOk = activeTag === 'all' || tags.includes(activeTag.toLowerCase());
+        const textOk = query === '' || text.includes(query);
+        const match = tagOk && textOk;
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (empty) empty.hidden = shown > 0;
+    }
+
+    input?.addEventListener('input', () => {
+      query = input.value.trim().toLowerCase();
+      apply();
+    });
+
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        activeTag = button.dataset.tag ?? 'all';
+        tagButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        apply();
+      });
+    });
+  </script>
+</BaseLayout>
