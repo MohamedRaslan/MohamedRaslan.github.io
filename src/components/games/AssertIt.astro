@@ -77,7 +77,8 @@
         'expect(page.url()).toContain("/cart")',
       ],
       right: 1,
-      why: 'The total never changes when remove fails, so the total assertion passes. Only counting the items fails.',
+      why: 'the items list is what remove changes, so it fails when remove does nothing.',
+      weakWhy: 'the total is still correct with the bug present, so it passes.',
     },
     {
       scenario:
@@ -88,7 +89,8 @@
         'expect(await page.locator(".welcome").isVisible()).toBe(false)',
       ],
       right: 0,
-      why: 'The defect is that no validation error appears. Asserting the error is visible fails when the bug is present.',
+      why: 'the spec forbids a one-character password, so the error must appear.',
+      weakWhy: 'the URL stays /login whether the form rejects or just sits there.',
     },
     {
       scenario:
@@ -99,7 +101,8 @@
         'expect(page.locator("select").inputValue()).toBe("price-asc")',
       ],
       right: 1,
-      why: 'The control says the right thing and the count is right. Only checking the actual order catches it.',
+      why: 'only comparing the actual order catches a descending sort.',
+      weakWhy: 'the count is 12 either way and the label reads correctly.',
     },
     {
       scenario:
@@ -110,7 +113,8 @@
         'expect(response.headers["content-type"]).toContain("json")',
       ],
       right: 0,
-      why: 'The contract is a 404 for a missing record. Asserting the status fails, while ok and content-type both pass.',
+      why: 'a missing record must be 404, so the status assertion fails.',
+      weakWhy: 'ok is true for a 200 with an empty body, so the bug hides behind it.',
     },
   ];
 
@@ -163,7 +167,7 @@
       const right = choice === item.right;
       if (right) correct += 1;
       verdictEl.className = `quiz-verdict ${right ? 'is-right' : 'is-wrong'}`;
-      verdictEl.textContent = `${right ? 'Correct.' : 'Not this one.'} ${item.why}`;
+      verdictEl.textContent = `${right ? 'Correct.' : 'Not this one.'} The right one works because ${item.why} The weak pick fails because ${item.weakWhy}`;
       paint();
       index += 1;
       if (index >= CASES.length) {

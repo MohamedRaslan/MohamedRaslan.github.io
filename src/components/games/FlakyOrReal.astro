@@ -63,7 +63,7 @@
     margin-top: 14px;
     font-size: 13.5px;
     color: var(--color-body);
-    min-height: 3.2em;
+    min-height: 4.4em;
     max-width: 78ch;
   }
   .quiz-verdict.is-right { color: var(--color-emerald); }
@@ -76,42 +76,42 @@
     {
       text: 'login.spec.ts failed once at 03:14 on the CI runner with "element not visible", passed on a rerun with no code change.',
       answer: 'flake',
-      why: 'No code changed between the two runs and the failure is a timing-shaped message, so the test is racing the UI rather than proving a defect.',
+      why: 'Flake, a race with the UI: no code changed and "not visible" is a timing shape, so the test outran the page.',
     },
     {
       text: 'checkout.spec.ts fails on every run, on every browser, with the same assertion: total is 0.00 after adding an item.',
       answer: 'real',
-      why: 'Reproducible everywhere with the same assertion. That is a product defect, not timing.',
+      why: 'Real defect: the same assertion fails on every run and every browser, and repeatable is the tell.',
     },
     {
       text: 'api.spec.ts failed with a 502 from the staging server for six minutes, then went green.',
       answer: 'flake',
-      why: 'A 502 from the environment is infrastructure, not the product. Worth a note to whoever owns staging, but not a bug in the app.',
+      why: 'Flake, infrastructure: a 502 for six minutes is the environment, and it went green with no code change.',
     },
     {
       text: 'upload.spec.ts passes alone and fails whenever the suite runs in parallel with four workers.',
       answer: 'flake',
-      why: 'Fails only under parallel load, which points at shared state in the test itself. A real defect would fail alone too.',
+      why: 'Flake, the test shares state: it fails only with four workers, and a real defect would fail alone too.',
     },
     {
       text: 'search.spec.ts fails only on the Arabic locale: results come back in English order.',
       answer: 'real',
-      why: 'A specific, repeatable condition with a wrong output. That is a genuine localisation defect.',
+      why: 'Real defect: one specific condition with the wrong output, repeatable. Narrow but deterministic is the tell.',
     },
     {
       text: 'cart.spec.ts timed out waiting for the modal, once, on a runner whose log shows the browser crashed.',
       answer: 'flake',
-      why: 'The browser process died. The test never got to assert anything, so there is nothing to call a product bug.',
+      why: 'Flake, the runner died: the browser crashed before any assertion ran, so nothing about the product was tested.',
     },
     {
       text: 'signup.spec.ts fails when the test user already exists from a previous run.',
       answer: 'flake',
-      why: 'The test depends on leftover data. The setup is not isolated, so the failure is the test\u2019s fault.',
+      why: 'Flake, the test is not isolated: it depends on a user left over from a previous run.',
     },
     {
       text: 'profile.spec.ts passes, but the screenshot shows the save button overlapping the field label on a 1280 wide screen.',
       answer: 'real',
-      why: 'The assertion passes because nothing checks layout. The screenshot shows a real visual defect the test does not cover.',
+      why: 'Real defect: the assertion passes because nothing checks layout, and the screenshot shows the overlap.',
     },
   ];
 
@@ -150,7 +150,7 @@
       const right = choice === item.answer;
       if (right) correct += 1;
       verdictEl.className = `quiz-verdict ${right ? 'is-right' : 'is-wrong'}`;
-      verdictEl.textContent = `${right ? 'Correct.' : `Not quite: this one is a ${item.answer === 'real' ? 'real defect' : 'flake'}.`} ${item.why}`;
+      verdictEl.textContent = `${right ? 'Correct.' : 'Not quite.'} ${item.why}`;
       actions.hidden = true;
       paint();
       index += 1;
