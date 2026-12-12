@@ -12,7 +12,6 @@ site picks it up with no code change.
 | `humanoid-alert.png` | Same humanoid reacting to a caught defect (amber eyes, `!` core) | 640 × 640 | 245 × 305 (`contain`) | `50% 92%` | real |
 | `drone-happy.png` | Round scanner micro-drone, happy crescent cyan eyes, twin rotors | 560 × 560 | 205 × 170 (`contain`) | `50% 50%` | real |
 | `drone-alert.png` | Same drone, wide amber eyes, `!` halo | 560 × 560 | 205 × 170 (`contain`) | `50% 50%` | real |
-| `robotic-arm-cute.png` | Cel-shaded robotic inspection arm with stamping gripper | 640 × 640 | 250 × 250 (`contain`) | `65% 90%` | real |
 
 All six are the real cel-shaded sprites on transparent square canvases. The display boxes stay as the
 rigging table sets them and each image is drawn with `object-fit: contain`, so the art keeps its own
