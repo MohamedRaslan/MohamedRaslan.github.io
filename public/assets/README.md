@@ -19,12 +19,13 @@ aspect ratio inside its box and is never stretched.
 
 `og-default.png` (1200 × 630) is a typographic social card, not a logo.
 
-## Four project icons — `public/assets/icons/`
+## Five project icons — `public/assets/icons/`
 
 | File | Project |
 | :--- | :--- |
 | `pytest-qatouch.svg` | pytest-qatouch |
 | `utasks.svg` | UTasks |
+| `pyqatouch.svg` | pyqatouch |
 | `background-run-and-test.svg` | background_run_and_test |
 | `ur10-pick-and-place.svg` | UR10 Pick and Place |
 
