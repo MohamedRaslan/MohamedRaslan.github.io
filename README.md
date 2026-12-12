@@ -67,8 +67,9 @@ Recommendations are in the data and are not rendered on the page.
 - Focus rings are visible on every interactive element; the mobile drawer is a real disclosure
   button with `aria-expanded`.
 
-## Deployment (not done)
+## Deployment
 
-`.github/workflows/deploy.yml` deploys `dist/` to GitHub Pages with `withastro/action` and
-`actions/deploy-pages` on push to `main`. The site is configured with
-`site: 'https://mohamedraslan.github.io'`, so a user site at that URL works as-is.
+Deployed by GitHub Actions: `.github/workflows/deploy.yml` builds the site with `withastro/action` and
+publishes it with `actions/deploy-pages` on every push to `main`. Pages serves from the Actions
+workflow, not from a branch, so the built output is not stored in the repository. The site is
+configured with `site: 'https://mohamedraslan.github.io'`.
