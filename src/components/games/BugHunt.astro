@@ -348,11 +348,19 @@
     overscroll-behavior: contain;
     list-style: none;
     margin: 16px 0 0;
-    padding: 0;
+    /* room at the top so a scrolled entry fades inside the box instead of being sliced */
+    padding: 14px 0 4px;
     display: grid;
     gap: 8px;
     align-content: start;
     scrollbar-width: thin;
+    scroll-padding-top: 14px;
+  }
+
+  /* once the list is scrolled, old entries dissolve at the top edge */
+  :global(.bh-log.is-scrolled) {
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 8px, #000 26px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 8px, #000 26px);
   }
 
   :global(.bh-empty) {
@@ -479,6 +487,7 @@
 
     const clearLog = () => {
       log.innerHTML = '<li class="bh-empty" data-bh-empty>No attempts yet. Every click is listed here, oldest first.</li>';
+      log.classList.remove('is-scrolled');
     };
 
     const addEntry = (ok: boolean, what: string, why: string, penalty = '') => {
@@ -490,7 +499,9 @@
       }<span class="bh-entry-what">${what}</span></span><span class="bh-entry-why"></span>`;
       li.querySelector('.bh-entry-why')!.textContent = why;
       log.appendChild(li);
+      // keep the newest entry fully visible at the bottom, and fade the top edge
       log.scrollTop = log.scrollHeight;
+      log.classList.toggle('is-scrolled', log.scrollTop > 2);
     };
 
     // One line per hotspot: every click explains itself, right or wrong.
@@ -554,6 +565,10 @@
         paint();
       }, 100);
     };
+
+    log.addEventListener('scroll', () => {
+      log.classList.toggle('is-scrolled', log.scrollTop > 2);
+    }, { passive: true });
 
     spots.forEach((spot) => {
       spot.addEventListener('click', () => {
