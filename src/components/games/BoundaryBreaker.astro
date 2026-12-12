@@ -22,12 +22,18 @@
   </header>
 
   <div class="bb-spec">
-    <code>accepts: integer 1..100</code>
+    <p><code>accepts: whole number, 1 to 100</code></p>
+    <p class="bb-spec-rule">
+      So it must reject anything below 1, above 100, fractional, or not a number at all.
+      Pick every value that a correct field has to reject.
+    </p>
   </div>
 
   <div class="bb-values" data-bb-values>
-    {['0', '1', '2', '99', '100', '101', '-1', '1.5', '"10"', '1e2', '  50  ', '999999999999'].map((value) => (
-      <button class="bb-chip" type="button" data-value={value} aria-pressed="false">{value}</button>
+    {['0', '1', '50', '99', '100', '101', '-1', '1.5', 'abc', '1000', '100.5', '  50  '].map((value) => (
+      <button class="bb-chip" type="button" data-value={value} aria-pressed="false">
+        {value.trim() === value ? value : `"${value}"`}
+      </button>
     ))}
   </div>
 
@@ -53,6 +59,19 @@
     font-size: 12.5px;
     color: var(--color-cyan);
   }
+  .bb-spec p {
+    margin: 0;
+  }
+
+  .bb-spec-rule {
+    margin-top: 6px !important;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-body);
+    max-width: 78ch;
+  }
+
   .bb-values {
     margin-top: 16px;
     display: flex;
@@ -111,7 +130,7 @@
   const root = document.querySelector<HTMLElement>('[data-game="boundary"]');
   if (root) {
     // values a correct implementation must reject for "integer 1..100"
-    const MUST_REJECT = new Set(['0', '101', '-1', '1.5', '"10"', '1e2', '999999999999']);
+    const MUST_REJECT = new Set(['0', '101', '-1', '1.5', 'abc', '1000', '100.5']);
     // accepted: 1, 2, 99, 100, and "  50  " (surrounding whitespace is not a value error)
     const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.bb-chip'));
     const pickedEl = root.querySelector<HTMLElement>('[data-bb-picked]')!;
@@ -119,20 +138,20 @@
     const resultEl = root.querySelector<HTMLElement>('[data-bb-result]')!;
     const noteEl = root.querySelector<HTMLElement>('[data-bb-note]')!;
 
-    // What each value does at the edge, in one or two lines.
+    // What each value does at the edge, in one line.
     const NOTES: Record<string, { text: string; breaks: boolean }> = {
-      '0': { text: 'Breaks the lower bound: the spec starts at 1, so 0 is one below the edge.', breaks: true },
+      '0': { text: 'Breaks the lower bound: the field starts at 1, so 0 is below the edge.', breaks: true },
       '1': { text: 'Holds: 1 sits exactly on the lower bound, and the spec accepts it.', breaks: false },
-      '2': { text: 'Holds: 2 is inside 1..100 with room on both sides.', breaks: false },
+      '50': { text: 'Holds: 50 is inside 1..100 with room on both sides.', breaks: false },
       '99': { text: 'Holds: 99 is inside the range, one below the top.', breaks: false },
       '100': { text: 'Holds: 100 sits exactly on the upper bound, and the spec accepts it.', breaks: false },
-      '101': { text: 'Breaks the upper bound: the maximum is 100, so 101 is one past the edge.', breaks: true },
-      '-1': { text: 'Breaks the lower bound and the sign: negatives are outside 1..100.', breaks: true },
+      '101': { text: 'Breaks the upper bound: the field stops at 100, so 101 is above the edge.', breaks: true },
+      '-1': { text: 'Breaks the lower bound: a negative quantity is outside 1..100.', breaks: true },
       '1.5': { text: 'Breaks the integer rule: the field takes whole numbers, not fractions.', breaks: true },
-      '"10"': { text: 'Breaks the type: a quoted string is not a number, even when it reads like one.', breaks: true },
-      '1e2': { text: 'Breaks the integer form: 1e2 is scientific notation, not a whole-number literal.', breaks: true },
-      '  50  ': { text: 'Holds: surrounding spaces are trimmed, so this is 50, and 50 is inside the range.', breaks: false },
-      '999999999999': { text: 'Breaks the upper bound by far: 999999999999 is past 100 and past most integer limits.', breaks: true },
+      'abc': { text: 'Breaks the number rule: letters are not a quantity at all.', breaks: true },
+      '1000': { text: 'Breaks the upper bound: 1000 is ten times the maximum.', breaks: true },
+      '100.5': { text: 'Breaks the upper bound and the integer rule: it is past 100 and not whole.', breaks: true },
+      '  50  ': { text: 'Holds: the spaces around it are trimmed, so this is 50, inside the range.', breaks: false },
     };
 
     const paint = () => {

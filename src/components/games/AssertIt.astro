@@ -21,8 +21,9 @@
     </div>
   </header>
 
-  <div class="quiz">
+  <div class="quiz quiz-assert">
     <p class="quiz-case" data-as-case>Press start to see the first scenario.</p>
+    <p class="as-spec" data-as-spec>The rule for this scenario appears here.</p>
     <div class="as-options" data-as-options hidden></div>
     <p class="quiz-verdict" data-as-verdict aria-live="polite"></p>
   </div>
@@ -37,12 +38,31 @@
 </section>
 
 <style>
+  :global(.quiz-assert) {
+    /* the assert board is always this tall, so starting a round never moves the page */
+    min-height: 478px;
+  }
+
+  .as-spec {
+    /* reserved: the rule line never moves the options when the round changes */
+    min-height: 3.4em;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.07);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-body);
+    max-width: 82ch;
+  }
+
   .as-options {
     display: grid;
     gap: 10px;
     margin-top: 16px;
   }
-  .as-option {
+  :global(.as-option) {
     text-align: left;
     padding: 12px 14px;
     border-radius: 10px;
@@ -53,14 +73,14 @@
     font-size: 12.5px;
     cursor: pointer;
   }
-  .as-option:hover {
+  :global(.as-option:hover) {
     border-color: rgba(56, 189, 248, 0.55);
   }
-  .as-option.is-right {
+  :global(.as-option.is-right) {
     border-color: var(--color-emerald);
     background: rgba(16, 185, 129, 0.16);
   }
-  .as-option.is-wrong {
+  :global(.as-option.is-wrong) {
     border-color: var(--color-amber);
     background: rgba(245, 158, 11, 0.14);
   }
@@ -76,6 +96,7 @@
         'expect(cart.items).toHaveLength(0)',
         'expect(page.url()).toContain("/cart")',
       ],
+      contract: 'The Remove button must take the item out of the cart. A passing assertion has to fail when it does not.',
       right: 1,
       why: 'the items list is what remove changes, so it fails when remove does nothing.',
       weakWhy: 'the total is still correct with the bug present, so it passes.',
@@ -86,8 +107,9 @@
       options: [
         'expect(page.locator(".error")).toBeVisible()',
         'expect(page.url()).toContain("/login")',
-        'expect(await page.locator(".welcome").isVisible()).toBe(false)',
+        'expect(page.locator("form")).toBeVisible()',
       ],
+      contract: 'Passwords must be at least eight characters, so a one-character password has to be rejected with an error.',
       right: 0,
       why: 'the spec forbids a one-character password, so the error must appear.',
       weakWhy: 'the URL stays /login whether the form rejects or just sits there.',
@@ -100,6 +122,7 @@
         'expect(prices).toEqual([...prices].sort((a, b) => a - b))',
         'expect(page.locator("select").inputValue()).toBe("price-asc")',
       ],
+      contract: 'The sort control is labelled low to high, so prices must come back in ascending order.',
       right: 1,
       why: 'only comparing the actual order catches a descending sort.',
       weakWhy: 'the count is 12 either way and the label reads correctly.',
@@ -112,6 +135,7 @@
         'expect(response.ok).toBe(true)',
         'expect(response.headers["content-type"]).toContain("json")',
       ],
+      contract: 'A record that does not exist must answer 404, not 200.',
       right: 0,
       why: 'a missing record must be 404, so the status assertion fails.',
       weakWhy: 'ok is true for a 200 with an empty body, so the bug hides behind it.',
@@ -121,6 +145,7 @@
   const root = document.querySelector<HTMLElement>('[data-game="assert"]');
   if (root) {
     const caseEl = root.querySelector<HTMLElement>('[data-as-case]')!;
+    const specEl = root.querySelector<HTMLElement>('[data-as-spec]')!;
     const optionsEl = root.querySelector<HTMLElement>('[data-as-options]')!;
     const verdictEl = root.querySelector<HTMLElement>('[data-as-verdict]')!;
     const roundEl = root.querySelector<HTMLElement>('[data-as-round]')!;
@@ -140,6 +165,7 @@
     const show = () => {
       const item = CASES[index];
       caseEl.textContent = item.scenario;
+      specEl.textContent = `What this field must do: ${item.contract}`;
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       optionsEl.hidden = false;
@@ -195,6 +221,7 @@
       optionsEl.hidden = true;
       optionsEl.innerHTML = '';
       caseEl.textContent = 'Press start to see the first scenario.';
+      specEl.textContent = 'The rule for this scenario appears here.';
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       paint();
