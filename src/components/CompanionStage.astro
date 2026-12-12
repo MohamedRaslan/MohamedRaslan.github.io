@@ -28,30 +28,34 @@ const { class: className = '' } = Astro.props;
 
   <div class="stage-bloom" data-bloom aria-hidden="true"></div>
 
-  <div class="ui-card card-top" data-card-top>
-    <div class="card-bob">
-      <div class="bar" style="width:66%"></div>
-      <div class="bar" style="width:92%"></div>
-      <div class="bar" style="width:47%"></div>
-      <span class="card-pill" data-pill>UTasks // READY</span>
+  <div class="card-cell card-cell-top">
+    <div class="ui-card card-top" data-card-top>
+      <div class="card-bob">
+        <div class="bar" style="width:66%"></div>
+        <div class="bar" style="width:92%"></div>
+        <div class="bar" style="width:47%"></div>
+        <span class="card-pill" data-pill>UTasks // READY</span>
+      </div>
+      <svg class="card-check" data-check viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
+          pathLength="1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
     </div>
-    <svg class="card-check" data-check viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
-        pathLength="1"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"></path>
-    </svg>
   </div>
 
-  <div class="ui-card card-bottom" aria-hidden="true">
-    <div class="card-bob">
-      <div class="bar" style="width:54%"></div>
-      <div class="bar" style="width:88%"></div>
-      <span class="card-pill is-pass">VERIFIED // PASS ✓</span>
+  <div class="card-cell card-cell-bottom" aria-hidden="true">
+    <div class="ui-card card-bottom">
+      <div class="card-bob">
+        <div class="bar" style="width:54%"></div>
+        <div class="bar" style="width:88%"></div>
+        <span class="card-pill is-pass">VERIFIED // PASS ✓</span>
+      </div>
     </div>
   </div>
 
@@ -97,14 +101,16 @@ const { class: className = '' } = Astro.props;
 
   <div class="parallax parallax-arm" data-depth="0.3">
     <div class="arm-state" data-arm-state>
-      <img
-        class="layer layer-arm"
-        src="/assets/robotic-arm-cute.png"
-        alt="Cute robotic inspection arm"
-        width="250"
-        height="250"
-        decoding="async"
-      />
+      <div class="arm-rotor" data-arm-rotor>
+        <img
+          class="layer layer-arm"
+          src="/assets/robotic-arm-cute.png"
+          alt="Cute robotic inspection arm"
+          width="250"
+          height="250"
+          decoding="async"
+        />
+      </div>
     </div>
   </div>
 </div>
@@ -121,6 +127,7 @@ const { class: className = '' } = Astro.props;
     const cardTop = stage.querySelector<HTMLElement>('[data-card-top]');
     const beam = stage.querySelector<HTMLElement>('[data-beam]');
     const armState = stage.querySelector<HTMLElement>('[data-arm-state]');
+    const armRotor = stage.querySelector<HTMLElement>('[data-arm-rotor]');
     const stateLabel = stage.querySelector<HTMLElement>('[data-state-label]');
     const caption = document.querySelector<HTMLElement>('[data-stage-caption]');
     const captionText = document.querySelector<HTMLElement>('[data-caption-text]');
@@ -173,7 +180,7 @@ const { class: className = '' } = Astro.props;
         loops.push(
           animate(
             droneHappy,
-            { y: [0, -9, 0], rotate: [-2, 2, -2] },
+            { y: [0, -9, 0] },
             { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
           ),
         );
@@ -182,14 +189,14 @@ const { class: className = '' } = Astro.props;
         loops.push(
           animate(
             humanHappy,
-            { y: [0, -3.5, 0], scaleY: [1, 1.012, 1] },
+            { y: [0, -3.5, 0] },
             { duration: 3.9, repeat: Infinity, ease: 'easeInOut' },
           ),
         );
       }
-      if (armImg) {
+      if (armRotor) {
         loops.push(
-          animate(armImg, { rotate: [-1.5, 1.5, -1.5] }, { duration: 5.4, repeat: Infinity, ease: 'easeInOut' }),
+          animate(armRotor, { rotate: [-1.5, 1.5, -1.5] }, { duration: 5.4, repeat: Infinity, ease: 'easeInOut' }),
         );
       }
     }
@@ -205,11 +212,8 @@ const { class: className = '' } = Astro.props;
           el.style.transform = 'none';
           return;
         }
-        animate(
-          el,
-          { opacity: [1, 0], scale: [1, 0.94] },
-          { duration: 0.11, delay: index * 0.05, ease: [0.4, 0, 1, 1] },
-        );
+        // opacity only: the sprite's box must never change size
+        animate(el, { opacity: [1, 0] }, { duration: 0.11, delay: index * 0.05, ease: [0.4, 0, 1, 1] });
       });
 
       incoming.forEach((el, index) => {
@@ -219,9 +223,10 @@ const { class: className = '' } = Astro.props;
           return;
         }
         // a spring in, staggered so the humanoid and the drone do not move as one block
+        // a spring settle in y only, staggered so the humanoid and the drone do not move as one block
         animate(
           el,
-          { opacity: [0, 1], scale: [0.8, 1.05, 1], y: [10, -2, 0] },
+          { opacity: [0, 1], y: [12, -2, 0] },
           {
             duration: toAlert ? 0.4 : 0.46,
             delay: index * 0.075,
@@ -325,15 +330,15 @@ const { class: className = '' } = Astro.props;
             cardTop.style.transform = 'translate3d(15px, -12px, 0) rotate(4.5deg)';
           }
         }
-        if (armState) {
+        if (armRotor) {
           if (animated) {
             animate(
-              armState,
-              { rotate: [-2, 15, 6, 9], y: [0, -13, -8, -10] },
+              armRotor,
+              { rotate: [-2, 13, 6, 9], y: [0, -13, -8, -10] },
               { duration: 0.62, times: [0, 0.32, 0.7, 1], ease: [0.16, 1, 0.3, 1] },
             );
           } else {
-            armState.style.transform = 'rotate(9deg) translateY(-10px)';
+            armRotor.style.transform = 'rotate(9deg) translateY(-10px)';
           }
         }
         stopBeam(animated);
@@ -347,9 +352,9 @@ const { class: className = '' } = Astro.props;
             cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
           }
         }
-        if (armState) {
-          if (animated) animate(armState, { rotate: 0, y: 0 }, { ...SPRING, stiffness: 180, damping: 20 });
-          else armState.style.transform = 'rotate(0deg) translateY(0)';
+        if (armRotor) {
+          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { ...SPRING, stiffness: 180, damping: 20 });
+          else armRotor.style.transform = 'rotate(0deg) translateY(0)';
         }
         if (check && checkPath) {
           if (animated) {
@@ -366,9 +371,9 @@ const { class: className = '' } = Astro.props;
       } else {
         // idle and scan: happy sprites, arm at rest, no bloom
         if (wasState === 'bug') swapSprites(false, animated);
-        if (armState) {
-          if (animated) animate(armState, { rotate: 0, y: 0 }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
-          else armState.style.transform = 'rotate(0deg) translateY(0)';
+        if (armRotor) {
+          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
+          else armRotor.style.transform = 'rotate(0deg) translateY(0)';
         }
         if (cardTop) {
           if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });

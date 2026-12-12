@@ -19,7 +19,12 @@ git -c user.name="Mohamed Raslan" -c user.email="mohamedraslang@gmail.com" \
 - rss.xml now feeds the project case studies; sitemap lists only live pages.
 - Print stylesheet renders the CV as one readable column, header first, with
   sections reordered for a recruiter-ready PDF.
-- Lab snippets scroll horizontally and the boundary explorer no longer cramps."
+- Lab snippets scroll horizontally and the boundary explorer no longer cramps.
+- Hero stage: every sprite lives in a fixed-size slot from the rigging table and
+  both sprites of a pair are always in the DOM, absolutely positioned and
+  object-fit contain, so the swap is opacity plus a y settle only. The cards sit
+  in fixed cells with a fixed height and a no-wrap pill, and the arm swings on an
+  inner rotor inside a fixed slot. Nothing in the stage can change size."
 SHA="$(git rev-parse --short HEAD)"
 echo "== pushed sha $SHA"
 

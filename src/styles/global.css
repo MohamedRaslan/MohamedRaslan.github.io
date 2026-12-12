@@ -675,10 +675,33 @@ img {
   opacity: 0.28;
 }
 
+/* a card lives in a fixed cell; only the card inside it ever transforms */
+.card-cell {
+  position: absolute;
+  z-index: 40;
+}
+
+.card-cell-top {
+  top: 158px;
+  left: 214px;
+  width: 196px;
+  height: 104px;
+}
+
+.card-cell-bottom {
+  top: 318px;
+  left: 196px;
+  width: 196px;
+  height: 90px;
+  z-index: 39;
+}
+
 .ui-card {
   position: absolute;
-  width: 196px;
+  inset: 0;
+  box-sizing: border-box;
   padding: 13px 14px 12px;
+  overflow: hidden;
   border-radius: 14px;
   background: rgba(15, 23, 42, 0.82);
   backdrop-filter: blur(10px);
@@ -693,16 +716,8 @@ img {
   background: rgba(255, 255, 255, 0.9);
 }
 
-.card-top {
-  top: 158px;
-  left: 214px;
-}
-
 .card-bottom {
-  top: 318px;
-  left: 196px;
   border-color: rgba(16, 185, 129, 0.5);
-  z-index: 39;
 }
 
 .stage[data-state="bug"] .card-top {
@@ -724,8 +739,14 @@ img {
 
 .card-pill {
   display: block;
+  box-sizing: border-box;
   margin-top: 9px;
-  padding: 5px 8px;
+  height: 28px;
+  line-height: 26px;
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-radius: 7px;
   text-align: center;
   font-family: var(--font-mono);
@@ -1727,16 +1748,20 @@ html[data-reduced="true"] [data-reveal]:not(.is-in) {
     width: 210px;
     height: 210px;
   }
-  .ui-card {
-    width: 168px;
-  }
-  .card-top {
+  .card-cell-top {
     left: 168px;
     top: 140px;
+    width: 168px;
   }
-  .card-bottom {
+  .card-cell-bottom {
     left: 176px;
     top: 272px;
+    width: 168px;
+  }
+  .card-pill {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    padding: 0 5px;
   }
   .scanner-beam {
     left: 168px;
@@ -1980,6 +2005,13 @@ html[data-reduced="true"] .stage * {
   height: 250px;
   transform-origin: 65% 90%;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arm-rotor {
+  position: absolute;
+  inset: 0;
+  transform-origin: 65% 90%;
+  will-change: transform;
 }
 
 .arm-state .layer-arm {
