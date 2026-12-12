@@ -17,7 +17,6 @@ export interface CvRole {
   organisation: string;
   /** Flip to false to hide the employer name without changing the layout. */
   showOrganisation: boolean;
-  location: string;
   /** e.g. "April 2021". Empty renders nothing. */
   start: string;
   /** e.g. "Present". Empty renders a single date. */
@@ -58,7 +57,6 @@ export interface Cv {
   name: string;
   headline: string;
   roleNote: string;
-  location: string;
   email: string;
   phone: string;
   github: string;
@@ -78,7 +76,6 @@ export const cv: Cv = {
   // are ever suppressed on the public site, this is the one line to edit.
   headline: 'Software Test Automation Engineer @ Atomica AI | ISTQB CTFL, CTFL-AT, CTFL-MAT',
   roleNote: 'Testing Team Lead',
-  location: 'Cairo, Egypt',
   email: 'mohamedraslang@gmail.com',
   phone: '+201018401225',
   github: 'https://github.com/MohamedRaslan',
@@ -96,7 +93,6 @@ export const cv: Cv = {
       title: 'Software Test Automation Engineer',
       organisation: 'Atomica AI',
       showOrganisation: true,
-      location: 'Cairo, Egypt',
       // Dates settled: LinkedIn is current (resume PDF said April 2021).
       start: 'January 2022',
       end: 'Present',
@@ -128,7 +124,6 @@ export const cv: Cv = {
       title: 'Software Tester',
       organisation: 'uTest',
       showOrganisation: true,
-      location: 'Freelance',
       // Dates settled: LinkedIn is current (resume PDF said December 2023).
       start: 'January 2019',
       end: 'Present',
@@ -144,7 +139,6 @@ export const cv: Cv = {
       title: 'Software Test Automation Engineer',
       organisation: '3Sixty',
       showOrganisation: true,
-      location: '',
       // Dates settled: LinkedIn is current (resume PDF said August 2021).
       start: 'April 2020',
       end: 'February 2022',
@@ -163,7 +157,6 @@ export const cv: Cv = {
       title: 'Software Testing Intern',
       organisation: 'ITShare',
       showOrganisation: true,
-      location: '',
       start: 'September 2019',
       end: 'December 2019',
       kind: 'training',
@@ -180,7 +173,6 @@ export const cv: Cv = {
       title: 'Software Testing Intern',
       organisation: 'ElMnassa Innovation & Development LLC.',
       showOrganisation: true,
-      location: '',
       start: 'August 2019',
       end: 'September 2019',
       kind: 'training',
@@ -195,7 +187,6 @@ export const cv: Cv = {
       title: 'Valeo Testing Academy Intern',
       organisation: 'Valeo',
       showOrganisation: true,
-      location: '',
       start: 'September 2018',
       end: '',
       kind: 'training',

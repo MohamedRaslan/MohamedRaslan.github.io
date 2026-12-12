@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
 const description =
-  'Mohamed Raslan, software test automation engineer in Cairo: test automation framework design, CI/CD execution pipelines, debugging and root-cause investigation.';
+  'Mohamed Raslan, software test automation engineer: test automation framework design, CI/CD execution pipelines, debugging and root-cause investigation.';
 
 const person = {
   '@context': 'https://schema.org',
@@ -19,7 +19,6 @@ const person = {
     'https://github.com/MohamedRaslan',
     'https://www.linkedin.com/in/mohamedalyraslan',
   ],
-  address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
   alumniOf: {
     '@type': 'CollegeOrUniversity',
     name: 'Ain Shams University',
@@ -47,10 +46,6 @@ const person = {
         </div>
 
         <dl class="hero-meta" data-reveal style="--reveal-delay:240ms">
-          <div>
-            <dt>Based in</dt>
-            <dd>Cairo, Egypt</dd>
-          </div>
           <div>
             <dt>Focus</dt>
             <dd>Test automation · CI/CD</dd>

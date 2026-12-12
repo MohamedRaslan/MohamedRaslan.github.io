@@ -1882,7 +1882,17 @@ html[data-reduced="true"] .stage * {
     margin: 0 0 2pt;
   }
 
-  /* a role never splits across a page boundary */
+  /* a role or an education entry never splits across a page boundary */
+  .cv-edu {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* entry headings print in full black, not the on-screen muted ink */
+  .cv-edu p:first-child {
+    color: #111 !important;
+  }
+
   .timeline-item {
     break-inside: avoid;
     page-break-inside: avoid;
