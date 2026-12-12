@@ -2,7 +2,6 @@
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
   { href: '/cv', label: 'CV' },
 ];
 const isActive = (href: string) =>
@@ -62,11 +61,6 @@ const isActive = (href: string) =>
       <a class="btn btn-primary btn-sm" href="mailto:mohamedraslang@gmail.com?subject=Hello%20Mohamed"
         >Get in Touch</a
       >
-
-      <button class="toggle" type="button" data-reduce-toggle aria-pressed="false">
-        <span class="switch" aria-hidden="true"></span>
-        <span class="label">Reduce Motion</span>
-      </button>
 
       <button
         class="toggle"

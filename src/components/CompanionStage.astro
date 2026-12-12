@@ -153,7 +153,9 @@ const { class: className = '' } = Astro.props;
       pass: 'Passed. The card is verified.',
     };
 
-    const reduced = () => document.documentElement.getAttribute('data-reduced') === 'true';
+    const reduced = () =>
+      document.documentElement.getAttribute('data-reduced') === 'true' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let current: StageState = 'idle';
     let timer = 0;
@@ -275,50 +277,72 @@ const { class: className = '' } = Astro.props;
                 : 'VERIFIED';
       }
 
-      if (pill) {
-        pill.classList.toggle('is-bug', next === 'bug');
-        pill.classList.toggle('is-pass', next === 'pass');
+      const setPill = (state: StageState) => {
+        if (!pill) return;
+        pill.classList.toggle('is-bug', state === 'bug');
+        pill.classList.toggle('is-pass', state === 'pass');
         pill.textContent =
-          next === 'bug'
+          state === 'bug'
             ? 'DEFECT DETECTED [!]'
-            : next === 'pass'
+            : state === 'pass'
               ? 'VERIFIED // PASS ✓'
-              : next === 'scan'
+              : state === 'scan'
                 ? 'UTasks // SCANNING'
                 : 'UTasks // READY';
-        if (animated && next !== 'idle') {
-          animate(pill, { scale: [1, 1.07, 1] }, { duration: 0.26, ease: [0.34, 1.56, 0.64, 1] });
+        if (animated && state !== 'idle') {
+          animate(pill, { opacity: [0.55, 1] }, { duration: 0.22, ease: 'easeOut' });
         }
-      }
+      };
+
+      // the defect result lands on contact, so that pill is set in the contact beat
+      if (next !== 'bug' || !animated) setPill(next);
 
       if (next === 'bug') {
         stopLoops();
-        swapSprites(true, animated);
-        bloomPulse('245, 158, 11', 0.9, animated);
-        if (cardTop) {
-          if (animated) {
-            animate(
-              cardTop,
-              { x: [0, 22, 15], y: [0, -17, -12], rotate: [0, 6.5, 4.5] },
-              { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-            );
-          } else {
-            cardTop.style.transform = 'translate3d(15px, -12px, 0) rotate(4.5deg)';
-          }
-        }
+        stopBeam(animated);
+
+        // the gripper travels to the card: transform only, the slot box and the
+        // page never move
         if (armRotor) {
           if (animated) {
-            // beat 2 and 3: the arm inspects the card, then stamps the result
             animate(
               armRotor,
-              { rotate: [10, 15, 11], y: [-10, -14, -11] },
-              { duration: 0.6, times: [0, 0.45, 1], ease: [0.22, 1, 0.36, 1] },
+              { rotate: [10, 15], x: [0, -74], y: [-10, -60] },
+              { duration: 0.42, ease: [0.3, 1, 0.4, 1] },
             );
           } else {
-            armRotor.style.transform = 'rotate(11deg) translateY(-11px)';
+            armRotor.style.transform = 'translate(-74px, -60px) rotate(15deg)';
           }
         }
-        stopBeam(animated);
+
+        // contact: the card takes the hit, the result lands, the companions react
+        const contact = () => {
+          swapSprites(true, true);
+          bloomPulse('245, 158, 11', 0.9, true);
+          setPill('bug');
+          if (cardTop) {
+            animate(
+              cardTop,
+              { x: [0, 18, 12], y: [0, -17, -12], rotate: [0, 4.5, 3] },
+              { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+            );
+          }
+          if (armRotor) {
+            animate(
+              armRotor,
+              { rotate: [15, 12], x: [-74, -66], y: [-60, -55] },
+              { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+            );
+          }
+        };
+
+        if (animated) {
+          window.setTimeout(contact, 420);
+        } else {
+          swapSprites(true, false);
+          bloomPulse('245, 158, 11', 0.9, false);
+          if (cardTop) cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
+        }
       } else if (next === 'pass') {
         swapSprites(false, animated);
         bloomPulse('16, 185, 129', 0.8, animated);
@@ -331,8 +355,8 @@ const { class: className = '' } = Astro.props;
         }
         if (armRotor) {
           // beat 4: the arm returns to rest
-          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.55, ease: [0.22, 1, 0.36, 1] });
-          else armRotor.style.transform = 'rotate(0deg) translateY(0)';
+          if (animated) animate(armRotor, { rotate: 0, x: 0, y: 0 }, { duration: 0.6, ease: [0.22, 1, 0.36, 1] });
+          else armRotor.style.transform = 'rotate(0deg) translate(0, 0)';
         }
         if (check && checkPath) {
           if (animated) {
@@ -352,12 +376,12 @@ const { class: className = '' } = Astro.props;
         if (armRotor) {
           // beat 1 is the reach in the scan state; idle keeps the arm at rest
           if (next === 'scan') {
-            if (animated) animate(armRotor, { rotate: 10, y: -10 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+            if (animated) animate(armRotor, { rotate: 10, x: 0, y: -10 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
             else armRotor.style.transform = 'rotate(10deg) translateY(-10px)';
           } else if (animated) {
-            animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+            animate(armRotor, { rotate: 0, x: 0, y: 0 }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
           } else {
-            armRotor.style.transform = 'rotate(0deg) translateY(0)';
+            armRotor.style.transform = 'rotate(0deg) translate(0, 0)';
           }
         }
         if (cardTop) {
