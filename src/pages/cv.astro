@@ -28,16 +28,34 @@ const kindLabel: Record<string, string> = {
   -->
   <div class="container">
     <header class="page-head">
-      <span class="eyebrow" data-reveal>Curriculum vitae</span>
-      <h1 data-reveal style="--reveal-delay:60ms">{cv.name}</h1>
-      <p style="color:var(--color-cyan); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;" data-reveal>
+      <span class="eyebrow">Curriculum vitae</span>
+      <h1>{cv.name}</h1>
+      <p style="color:var(--color-cyan); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;">
         {cv.headline}
       </p>
-      <p class="cv-cred" data-reveal style="--reveal-delay:90ms">{cv.credentials}</p>
-      <p class="cv-contact" data-reveal style="--reveal-delay:120ms">
+      <p class="cv-cred">{cv.credentials}</p>
+      <div class="cv-contact-icons">
+        <a class="icon-link" href={`mailto:${cv.email}`} aria-label="Email Mohamed Raslan">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect>
+            <path d="m3.5 6.5 8.5 6 8.5-6"></path>
+          </svg>
+        </a>
+        <a class="icon-link" href={cv.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.71h.05c.53-.95 1.83-1.96 3.77-1.96C21.4 8.75 22 11 22 14.1V21h-4v-6.1c0-1.46-.03-3.33-2.03-3.33-2.03 0-2.34 1.58-2.34 3.22V21h-4V9Z"></path>
+          </svg>
+        </a>
+        <a class="icon-link" href={cv.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+          </svg>
+        </a>
+      </div>
+      <p class="cv-contact cv-contact-print">
         <a href={`mailto:${cv.email}`}>{cv.email}</a>
-        <a href={cv.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/mohamedalyraslan</a>
-        <a href={cv.github} target="_blank" rel="noopener noreferrer">github.com/MohamedRaslan</a>
+        <a href={cv.linkedin}>{cv.linkedin.replace('https://www.', '')}</a>
+        <a href={cv.github}>{cv.github.replace('https://', '')}</a>
       </p>
       <div class="cv-actions" style="margin-top:16px;">
         <button class="btn btn-primary" type="button" data-print>Print / Save as PDF</button>
@@ -46,7 +64,7 @@ const kindLabel: Record<string, string> = {
 
     <div class="cv-layout">
       <div>
-        <section class="cv-block" data-reveal>
+        <section class="cv-block">
           <h2>Profile</h2>
           {cv.summary.map((paragraph) => (
             <p style="margin-bottom:10px;">{paragraph}</p>
@@ -84,14 +102,14 @@ const kindLabel: Record<string, string> = {
       </div>
 
       <div>
-        <section class="cv-block" data-reveal style="--reveal-delay:80ms">
+        <section class="cv-block">
           <h2>Core skills</h2>
           <div class="stack-pills">
             {cv.stack.map((item) => <span class="tag">{item}</span>)}
           </div>
         </section>
 
-        <section class="cv-block" data-reveal style="--reveal-delay:140ms">
+        <section class="cv-block">
           <h2>ISTQB certifications</h2>
           <ul class="cert-list">
             {cv.certifications.map((cert) => (
@@ -113,7 +131,7 @@ const kindLabel: Record<string, string> = {
           </ul>
         </section>
 
-        <section class="cv-block" data-reveal style="--reveal-delay:200ms">
+        <section class="cv-block">
           <h2>Education</h2>
           {cv.education.map((entry) => (
             <div class="cv-edu" style="margin-bottom:16px;">
@@ -126,7 +144,7 @@ const kindLabel: Record<string, string> = {
           ))}
         </section>
 
-        <section class="cv-block" data-reveal style="--reveal-delay:260ms">
+        <section class="cv-block">
           <h2>Languages</h2>
           <div class="stack-pills">
             {cv.languages.map((language) => (
@@ -135,7 +153,7 @@ const kindLabel: Record<string, string> = {
           </div>
         </section>
 
-        <section class="cv-block" data-reveal style="--reveal-delay:320ms">
+        <section class="cv-block">
           <h2>Projects</h2>
           <p style="font-size:14px;">
             <a href="/projects/pytest-qatouch/" style="color:var(--color-cyan);">pytest-qatouch</a>

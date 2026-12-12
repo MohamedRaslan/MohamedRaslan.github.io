@@ -15,9 +15,9 @@
   <header class="game-head">
     <div>
       <span class="eyebrow">Game 01 · Bug Hunt</span>
-      <h2>Find the six bugs</h2>
+      <h2>Find the six defects</h2>
       <p class="game-lede">
-        A mock checkout screen with six real defects and a few things that only look wrong.
+        A mock task screen with six real defects, every one of them visible at a glance.
         Click every defect before the clock runs out. A wrong click costs you three seconds.
       </p>
     </div>
@@ -26,6 +26,12 @@
       <div><span class="mono">TIME</span><strong data-bh-time>45s</strong></div>
     </div>
   </header>
+
+  <p class="game-spec">
+    <strong>What this is:</strong> a mock task screen. A defect here is something a tester would
+    file: a value that cannot be true, a control that contradicts itself, or a rule the screen
+    breaks. Everything else is fine, however odd it looks.
+  </p>
 
   <div class="bug-screen" data-bh-screen aria-label="Mock application screen">
     <div class="bug-app">
@@ -51,21 +57,27 @@
           <select tabindex="-1">
             <option>Low</option>
             <option>Medium</option>
-            <option>Hihg</option>
+            <option selected>Hihg</option>
           </select>
           <button class="bug-hot" type="button" data-bug="typo-option" aria-label="Priority"></button>
         </label>
 
         <label class="bug-field">
-          <span>Assignee</span>
-          <input type="text" value="" placeholder="Nobody" readonly tabindex="-1" />
-          <button class="bug-hot" type="button" data-bug="no-assignee" aria-label="Assignee"></button>
+          <span>Estimated time</span>
+          <input type="text" value="-2h 30m" readonly tabindex="-1" />
+          <button class="bug-hot" type="button" data-bug="negative-estimate" aria-label="Estimated time"></button>
         </label>
 
         <label class="bug-field">
-          <span>Estimated time</span>
-          <input type="text" value="2h 30m" readonly tabindex="-1" />
-          <button class="bug-hot" type="button" data-bug="decoy-time" data-decoy="true" aria-label="Estimated time"></button>
+          <span>Assignee</span>
+          <input type="text" value="" placeholder="Nobody" readonly tabindex="-1" />
+          <button class="bug-hot" type="button" data-bug="unassigned" data-decoy="true" aria-label="Assignee"></button>
+        </label>
+
+        <label class="bug-field">
+          <span>Progress</span>
+          <input type="text" value="140%" readonly tabindex="-1" />
+          <button class="bug-hot" type="button" data-bug="progress-over-100" aria-label="Progress"></button>
         </label>
 
         <div class="bug-row">
@@ -75,15 +87,10 @@
           <button class="bug-hot" type="button" data-bug="duplicate-save" aria-label="Save buttons"></button>
         </div>
 
-        <p class="bug-hint">
-          Required fields are marked with *
-          <button class="bug-hot" type="button" data-bug="label-mismatch" aria-label="Required fields note"></button>
-        </p>
-
         <div class="bug-total">
-          <span>Total</span>
-          <strong>$0.00</strong>
-          <button class="bug-hot" type="button" data-bug="zero-total" aria-label="Order total"></button>
+          <span>2 seats x $50.00</span>
+          <strong>Total $0.00</strong>
+          <button class="bug-hot" type="button" data-bug="wrong-total" aria-label="Order total"></button>
         </div>
       </div>
     </div>
@@ -142,6 +149,23 @@
   .game-score strong {
     font-size: 18px;
     color: var(--color-ink);
+  }
+
+  .game-spec {
+    margin-top: 16px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.07);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-body);
+    max-width: 82ch;
+  }
+
+  .game-spec strong {
+    color: var(--color-cyan);
+    font-weight: 600;
   }
 
   .bug-screen {
@@ -362,15 +386,15 @@
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-bh-reset]')!;
     const spots = Array.from(root.querySelectorAll<HTMLButtonElement>('.bug-hot[data-bug]'));
 
-    // One or two lines per hotspot: every click explains itself, right or wrong.
+    // One line per hotspot: every click explains itself, right or wrong.
     const REASONS: Record<string, string> = {
-      'impossible-date': 'Impossible date: 31/02/2026 does not exist, and the field accepts it without complaint.',
-      'typo-option': 'Misspelt option: "Hihg" will never match the valid priority set, so the stored value is corrupt.',
-      'no-assignee': 'Unmarked required field: assignee is blank and not marked required, so a task saves with no owner.',
-      'duplicate-save': 'Duplicate control: two Save buttons do the same thing, so nobody can tell which one commits.',
-      'label-mismatch': 'Broken rule: the note says required fields are marked *, and no field carries an asterisk.',
-      'zero-total': 'Wrong calculation: a task with a 2h 30m estimate cannot total $0.00.',
-      'decoy-time': 'Not a defect: "2h 30m" is a valid free-text estimate. It looks odd, but the field accepts it.',
+      'impossible-date': 'Impossible date: 31 February 2026 does not exist, and the field accepts it.',
+      'typo-option': 'Misspelt option: "Hihg" can never match a valid priority.',
+      'negative-estimate': 'Negative duration: an estimate of -2h 30m cannot be true.',
+      'progress-over-100': 'Out of range: progress cannot be 140% of the work.',
+      'duplicate-save': 'Duplicate control: two Save buttons do exactly the same thing.',
+      'wrong-total': 'Wrong total: two seats at $50.00 cannot come to $0.00.',
+      'unassigned': 'Not a defect: an unassigned task is valid, nothing here requires an owner.',
     };
 
     let found = 0;

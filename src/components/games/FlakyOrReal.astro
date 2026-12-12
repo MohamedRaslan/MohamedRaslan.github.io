@@ -21,6 +21,12 @@
     </div>
   </header>
 
+  <p class="game-spec">
+    <strong>What this is:</strong> eight failures from one nightly Playwright run on CI.
+    <strong>Flake</strong> means the test or its environment caused it. <strong>Real defect</strong>
+    means the product did. Call each one, then read what tells them apart.
+  </p>
+
   <div class="quiz">
     <p class="quiz-case" data-fr-case>Press start to see the first failure.</p>
     <div class="quiz-actions" data-fr-actions hidden>
@@ -40,6 +46,23 @@
 </section>
 
 <style>
+  .game-spec {
+    margin-top: 16px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.07);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-body);
+    max-width: 82ch;
+  }
+
+  .game-spec strong {
+    color: var(--color-cyan);
+    font-weight: 600;
+  }
+
   .quiz {
     margin-top: 18px;
     border: 1px solid rgba(148, 163, 184, 0.22);

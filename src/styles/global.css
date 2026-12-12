@@ -1283,6 +1283,13 @@ html[data-arm-ghost="true"] .hero-arm-ghost {
   padding-block: 24px 40px;
 }
 
+@media (min-width: 1241px) {
+  .cv-layout > div:last-child {
+    position: sticky;
+    top: 92px;
+  }
+}
+
 .cv-block {
   padding: 24px 22px;
   border-radius: var(--radius-card);
@@ -1416,6 +1423,16 @@ html[data-arm-ghost="true"] .hero-arm-ghost {
   font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--color-meta);
+}
+
+.cv-contact-icons {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cv-contact-print {
+  display: none;
 }
 
 .cv-contact a {
@@ -1901,6 +1918,18 @@ html[data-reduced="true"] .stage * {
   .page-head {
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  .cv-contact-icons {
+    display: none !important;
+  }
+
+  .cv-contact-print {
+    display: flex !important;
+  }
+
+  .cv-layout > div:last-child {
+    position: static !important;
   }
 
   /* nothing may stay hidden because a scroll reveal never fired */
@@ -2534,9 +2563,9 @@ body {
   border-radius: 14px;
   background: #0d1420;
   padding: 18px;
-  /* fixed regions: a longer question or verdict can never move the page */
-  height: 320px;
-  overflow: hidden;
+  /* fixed regions inside: a longer question, rule or verdict never moves the page */
+  min-height: 320px;
+  overflow: visible;
 }
 
 .quiz-case {
@@ -2567,8 +2596,14 @@ body {
 }
 
 .as-options {
+  /* reserved whether or not the round is running, so starting never moves the page */
   height: 168px;
   overflow: hidden;
+}
+
+.as-options[hidden] {
+  display: grid;
+  visibility: hidden;
 }
 
 .games-stack {
