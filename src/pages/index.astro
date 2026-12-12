@@ -4,6 +4,7 @@ import CompanionStage from '../components/CompanionStage.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { cv } from '../data/cv';
+import BugHunt from '../components/games/BugHunt.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
@@ -77,6 +78,9 @@ const person = {
     <div class="grid-4">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>
+
+    <div class="section-label" data-reveal>Games (01)</div>
+    <BugHunt />
 
     <div class="section-label" data-reveal>Curriculum vitae</div>
     <section class="home-cv" id="cv">
