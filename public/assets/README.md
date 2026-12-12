@@ -7,16 +7,16 @@ site picks it up with no code change.
 
 | File | What it must be | Retina export | CSS display box | Pivot (`transform-origin`) | Current state |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `mr-logo.png` | Interlocking MR robotic linkage monogram with emerald checkmark (header logo + favicon) | 512 × 512 | 42 × 42 (header) | `50% 50%` | placeholder |
-| `humanoid-happy.png` | Chibi humanoid QA assistant waving (cyan eyes, emerald core) | 520 × 640 | 245 × 305 | `50% 92%` | placeholder |
-| `humanoid-alert.png` | Same humanoid reacting to a caught defect (amber eyes, `!` core) | 520 × 640 | 245 × 305 | `50% 92%` | placeholder |
-| `drone-happy.png` | Round scanner micro-drone, happy crescent cyan eyes, twin rotors | 480 × 400 | 205 × 170 | `50% 50%` | placeholder |
-| `drone-alert.png` | Same drone, wide amber eyes, `!` halo | 480 × 400 | 205 × 170 | `50% 50%` | placeholder |
-| `robotic-arm-cute.png` | Cel-shaded robotic inspection arm with stamping gripper | 560 × 560 | 250 × 250 | `65% 90%` | placeholder |
+| `mr-logo.png` | Interlocking MR robotic linkage monogram with emerald checkmark (header logo + favicon) | 512 × 512 | 42 × 42 (header) | `50% 50%` | real |
+| `humanoid-happy.png` | Chibi humanoid QA assistant waving (cyan eyes, emerald core) | 640 × 640 | 245 × 305 (`contain`) | `50% 92%` | real |
+| `humanoid-alert.png` | Same humanoid reacting to a caught defect (amber eyes, `!` core) | 640 × 640 | 245 × 305 (`contain`) | `50% 92%` | real |
+| `drone-happy.png` | Round scanner micro-drone, happy crescent cyan eyes, twin rotors | 560 × 560 | 205 × 170 (`contain`) | `50% 50%` | real |
+| `drone-alert.png` | Same drone, wide amber eyes, `!` halo | 560 × 560 | 205 × 170 (`contain`) | `50% 50%` | real |
+| `robotic-arm-cute.png` | Cel-shaded robotic inspection arm with stamping gripper | 640 × 640 | 250 × 250 (`contain`) | `65% 90%` | real |
 
-The placeholders are plain grey cards with a dashed border, carrying the filename and the pixel size
-in small type. They are not characters, not a logo, and not an approximation of either. They exist
-only so the layout, the choreography and the timing can be reviewed.
+All six are the real cel-shaded sprites on transparent square canvases. The display boxes stay as the
+rigging table sets them and each image is drawn with `object-fit: contain`, so the art keeps its own
+aspect ratio inside its box and is never stretched.
 
 `og-default.png` (1200 × 630) is a typographic social card, not a logo.
 
