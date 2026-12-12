@@ -5,7 +5,7 @@ tags: [Robotics, Kinematics, MATLAB]
 category: robotics-systems
 categoryLabel: Robotics & Systems
 icon: /assets/icons/ur10-pick-and-place.svg
-order: 4
+order: 5
 ---
 
 ## The problem

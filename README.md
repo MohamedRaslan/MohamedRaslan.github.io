@@ -16,7 +16,7 @@ npm run build    # static output in dist/
 npm run preview  # serve dist/
 ```
 
-Node 20+.
+Node 22.23.4+ (Astro 7's engine floor).
 
 ## Structure
 

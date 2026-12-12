@@ -5,7 +5,7 @@ tags: [GitHub Actions, CI/CD, Automation]
 category: ci-cd
 categoryLabel: CI/CD
 icon: /assets/icons/background-run-and-test.svg
-order: 3
+order: 4
 ---
 
 ## The problem
