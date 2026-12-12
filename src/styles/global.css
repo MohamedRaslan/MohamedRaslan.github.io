@@ -527,7 +527,7 @@ img {
    ------------------------------------------------------------------ */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   gap: 40px;
   align-items: center;
   padding-block: 54px 26px;
@@ -584,8 +584,13 @@ img {
    Companion stage
    ------------------------------------------------------------------ */
 .stage {
+  /* the composition is authored at 551x500 and scaled as one piece */
+  --stage-scale: 0.85;
   position: relative;
-  height: 500px;
+  width: calc(551px * var(--stage-scale));
+  height: calc(500px * var(--stage-scale));
+  max-width: 100%;
+  margin-inline: auto;
   border-radius: var(--radius-stage);
   background:
     radial-gradient(circle at 52% 44%, rgba(15, 23, 42, 0.9), rgba(9, 13, 22, 0.94)),
@@ -600,6 +605,15 @@ img {
 
 :root[data-theme="light"] .stage {
   background: radial-gradient(circle at 52% 44%, #ffffff, #e8eefb);
+}
+
+.stage-inner {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 551px;
+  height: 500px;
+  transform: scale(var(--stage-scale));
+  transform-origin: top left;
 }
 
 .stage-grid {
@@ -1700,7 +1714,16 @@ html[data-reduced="true"] [data-reveal]:not(.is-in) {
 /* ------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------ */
+@media (max-width: 1240px) {
+  .stage {
+    --stage-scale: 0.8;
+  }
+}
+
 @media (max-width: 1080px) {
+  .stage {
+    --stage-scale: 0.76;
+  }
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1712,7 +1735,11 @@ html[data-reduced="true"] [data-reveal]:not(.is-in) {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
+  .stage {
+    --stage-scale: 0.8;
+    max-width: 460px;
+  }
   .hero {
     grid-template-columns: 1fr;
     gap: 34px;
@@ -2008,10 +2035,10 @@ html[data-reduced="true"] .stage * {
 
 .arm-state {
   position: absolute;
-  right: -8px;
-  bottom: 6px;
-  width: 235px;
-  height: 235px;
+  right: -6px;
+  bottom: 8px;
+  width: 190px;
+  height: 190px;
   transform-origin: 65% 90%;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2231,7 +2258,14 @@ html[data-reduced="true"] .stage * {
    ------------------------------------------------------------------ */
 @media (max-width: 720px) {
   .stage {
+    --stage-scale: 1;
+    width: 100%;
     height: 430px;
+  }
+  .stage-inner {
+    width: 100%;
+    height: 430px;
+    transform: none;
   }
   .layer-humanoid {
     width: 168px;
