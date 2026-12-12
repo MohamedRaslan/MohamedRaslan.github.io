@@ -1,0 +1,203 @@
+---
+/**
+ * Assert It: a scenario, choose the assertion that actually catches the bug.
+ * Self-contained so the game can be removed by deleting this file.
+ */
+---
+
+<section class="game-card" id="assert-it" data-game="assert">
+  <header class="game-head">
+    <div>
+      <span class="eyebrow">Game 04 · Assert It</span>
+      <h2>Pick the assertion that catches it</h2>
+      <p class="game-lede">
+        Four scenarios. Each one has a defect that a weak assertion would let through. Choose the
+        assertion that fails because of the bug.
+      </p>
+    </div>
+    <div class="game-score" aria-live="polite">
+      <div><span class="mono">ROUND</span><strong data-as-round>1 / 4</strong></div>
+      <div><span class="mono">CORRECT</span><strong data-as-score>0</strong></div>
+    </div>
+  </header>
+
+  <div class="quiz">
+    <p class="quiz-case" data-as-case>Press start to see the first scenario.</p>
+    <div class="as-options" data-as-options hidden></div>
+    <p class="quiz-verdict" data-as-verdict aria-live="polite"></p>
+  </div>
+
+  <footer class="game-foot">
+    <div class="game-actions">
+      <button class="btn btn-primary btn-sm" type="button" data-as-start>Start</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-as-reset>Reset</button>
+    </div>
+    <p class="game-result" data-as-result aria-live="polite">Nothing is running.</p>
+  </footer>
+</section>
+
+<style>
+  .as-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .as-option {
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .as-option:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .as-option.is-right {
+    border-color: var(--color-emerald);
+    background: rgba(16, 185, 129, 0.16);
+  }
+  .as-option.is-wrong {
+    border-color: var(--color-amber);
+    background: rgba(245, 158, 11, 0.14);
+  }
+</style>
+
+<script>
+  const CASES = [
+    {
+      scenario:
+        'A cart screen shows the correct total, but the "Remove" button silently fails and the item stays in the list.',
+      options: [
+        'expect(cart.total).toBe("$24.00")',
+        'expect(cart.items).toHaveLength(0)',
+        'expect(page.url()).toContain("/cart")',
+      ],
+      right: 1,
+      why: 'The total never changes when remove fails, so the total assertion passes. Only counting the items fails.',
+    },
+    {
+      scenario:
+        'A login form accepts a password of one character, which the spec forbids (minimum eight).',
+      options: [
+        'expect(page.locator(".error")).toBeVisible()',
+        'expect(page.url()).toContain("/login")',
+        'expect(await page.locator(".welcome").isVisible()).toBe(false)',
+      ],
+      right: 0,
+      why: 'The defect is that no validation error appears. Asserting the error is visible fails when the bug is present.',
+    },
+    {
+      scenario:
+        'A sort control labels itself "Price: low to high" but returns items in descending order.',
+      options: [
+        'expect(items.length).toBe(12)',
+        'expect(prices).toEqual([...prices].sort((a, b) => a - b))',
+        'expect(page.locator("select").inputValue()).toBe("price-asc")',
+      ],
+      right: 1,
+      why: 'The control says the right thing and the count is right. Only checking the actual order catches it.',
+    },
+    {
+      scenario:
+        'An API returns 200 with an empty body when the record does not exist, instead of 404.',
+      options: [
+        'expect(response.status).toBe(404)',
+        'expect(response.ok).toBe(true)',
+        'expect(response.headers["content-type"]).toContain("json")',
+      ],
+      right: 0,
+      why: 'The contract is a 404 for a missing record. Asserting the status fails, while ok and content-type both pass.',
+    },
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-game="assert"]');
+  if (root) {
+    const caseEl = root.querySelector<HTMLElement>('[data-as-case]')!;
+    const optionsEl = root.querySelector<HTMLElement>('[data-as-options]')!;
+    const verdictEl = root.querySelector<HTMLElement>('[data-as-verdict]')!;
+    const roundEl = root.querySelector<HTMLElement>('[data-as-round]')!;
+    const scoreEl = root.querySelector<HTMLElement>('[data-as-score]')!;
+    const resultEl = root.querySelector<HTMLElement>('[data-as-result]')!;
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-as-start]')!;
+
+    let index = 0;
+    let correct = 0;
+    let playing = false;
+
+    const paint = () => {
+      roundEl.textContent = `${Math.min(index + 1, CASES.length)} / ${CASES.length}`;
+      scoreEl.textContent = String(correct);
+    };
+
+    const show = () => {
+      const item = CASES[index];
+      caseEl.textContent = item.scenario;
+      verdictEl.textContent = '';
+      verdictEl.className = 'quiz-verdict';
+      optionsEl.hidden = false;
+      optionsEl.innerHTML = '';
+      item.options.forEach((option, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'as-option';
+        btn.textContent = option;
+        btn.addEventListener('click', () => answer(i));
+        optionsEl.appendChild(btn);
+      });
+      paint();
+    };
+
+    const answer = (choice: number) => {
+      if (!playing) return;
+      const item = CASES[index];
+      const buttons = Array.from(optionsEl.querySelectorAll<HTMLButtonElement>('.as-option'));
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.right) b.classList.add('is-right');
+        else if (i === choice) b.classList.add('is-wrong');
+      });
+      const right = choice === item.right;
+      if (right) correct += 1;
+      verdictEl.className = `quiz-verdict ${right ? 'is-right' : 'is-wrong'}`;
+      verdictEl.textContent = `${right ? 'Correct.' : 'Not this one.'} ${item.why}`;
+      paint();
+      index += 1;
+      if (index >= CASES.length) {
+        playing = false;
+        startBtn.textContent = 'Play again';
+        resultEl.textContent = `${correct} of ${CASES.length} assertions chosen correctly.`;
+        return;
+      }
+      window.setTimeout(show, 2400);
+    };
+
+    startBtn.addEventListener('click', () => {
+      index = 0;
+      correct = 0;
+      playing = true;
+      startBtn.textContent = 'Restart';
+      resultEl.textContent = 'Read the scenario, then pick the assertion.';
+      show();
+    });
+
+    root.querySelector('[data-as-reset]')?.addEventListener('click', () => {
+      playing = false;
+      index = 0;
+      correct = 0;
+      optionsEl.hidden = true;
+      optionsEl.innerHTML = '';
+      caseEl.textContent = 'Press start to see the first scenario.';
+      verdictEl.textContent = '';
+      verdictEl.className = 'quiz-verdict';
+      paint();
+      resultEl.textContent = 'Nothing is running.';
+      startBtn.textContent = 'Start';
+    });
+
+    paint();
+  }
+</script>

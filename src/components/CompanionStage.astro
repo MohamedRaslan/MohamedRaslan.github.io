@@ -10,9 +10,8 @@ const { class: className = '' } = Astro.props;
   class={`stage ${className}`.trim()}
   id="companion-stage"
   data-state="idle"
-  tabindex="0"
   role="group"
-  aria-label="Interactive QA companion stage: a humanoid assistant, a scanner drone and a robotic arm inspecting a UI card. Press Enter or click to simulate a bug catch."
+  aria-label="QA companion stage: a humanoid assistant, a scanner drone and a robotic arm inspecting a UI card while a test run cycles."
 >
   <div class="stage-grid" aria-hidden="true"></div>
 
@@ -143,11 +142,11 @@ const { class: className = '' } = Astro.props;
     const humanHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-humanoid');
     const armImg = stage.querySelector<HTMLElement>('.layer-arm');
 
-    const DURATION: Record<StageState, number> = { idle: 1500, scan: 1900, bug: 2000, pass: 2200 };
+    const DURATION: Record<StageState, number> = { idle: 2600, scan: 2600, bug: 3000, pass: 2800 };
 
     // One short line per state: the caption block must never change height.
     const COPY: Record<StageState, string> = {
-      idle: 'Ready. Nothing is running.',
+      idle: 'Watching the visitor. The suite cycles on its own.',
       scan: 'Running. The drone scans the card.',
       bug: 'Failed. A defect was found on the card.',
       pass: 'Passed. The card is verified.',
@@ -402,6 +401,18 @@ const { class: className = '' } = Astro.props;
       }
 
       if (captionText) captionText.textContent = COPY[next];
+
+      // the stage cycles on its own, but only when motion is allowed
+      window.clearTimeout(timer);
+      if (!reduced()) {
+        timer = window.setTimeout(() => advance(), DURATION[next]);
+      }
+    }
+
+    function advance() {
+      const order: StageState[] = ['idle', 'scan', 'bug', 'pass'];
+      const index = order.indexOf(current);
+      apply(order[(index + 1) % order.length] ?? 'idle');
     }
 
     // There is no auto-cycle: the stage never changes state on its own and
@@ -422,31 +433,50 @@ const { class: className = '' } = Astro.props;
       }, 3200);
     }
 
-    stage.addEventListener('click', runSuite);
-    stage.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        runSuite();
-      }
-    });
-    simulate?.addEventListener('click', runSuite);
+    // no control: the stage runs on its own
 
-    /* 2.5D pointer parallax: each layer moves at its own depth */
-    stage.addEventListener('pointermove', (event) => {
-      if (reduced()) return;
-      const rect = stage.getBoundingClientRect();
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    /* Pointer gaze: the companions lean toward the cursor, eased and capped so
+       nothing looks rubbery. Transform only, so no box ever changes. */
+    let gazeX = 0;
+    let gazeY = 0;
+    let gazeTargetX = 0;
+    let gazeTargetY = 0;
+    let gazeFrame = 0;
+
+    function paintGaze() {
       layers.forEach((layer) => {
         const depth = Number(layer.dataset.depth ?? '0.5');
-        layer.style.transform = `translate3d(${(-nx * 30 * depth).toFixed(2)}px, ${(-ny * 22 * depth).toFixed(2)}px, 0)`;
+        const max = 16 * depth;
+        const x = Math.max(-max, Math.min(max, gazeX * max));
+        const y = Math.max(-max, Math.min(max, gazeY * max * 0.7));
+        layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       });
-    });
+    }
 
+    function gazeLoop() {
+      gazeX += (gazeTargetX - gazeX) * 0.09;
+      gazeY += (gazeTargetY - gazeY) * 0.09;
+      paintGaze();
+      if (Math.abs(gazeTargetX - gazeX) > 0.001 || Math.abs(gazeTargetY - gazeY) > 0.001) {
+        gazeFrame = requestAnimationFrame(gazeLoop);
+      } else {
+        gazeFrame = 0;
+      }
+    }
+
+    function aimGaze(clientX: number, clientY: number) {
+      if (reduced()) return;
+      const rect = stage.getBoundingClientRect();
+      gazeTargetX = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
+      gazeTargetY = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
+      if (!gazeFrame) gazeFrame = requestAnimationFrame(gazeLoop);
+    }
+
+    window.addEventListener('pointermove', (event) => aimGaze(event.clientX, event.clientY), { passive: true });
     stage.addEventListener('pointerleave', () => {
-      layers.forEach((layer) => {
-        layer.style.transform = 'translate3d(0, 0, 0)';
-      });
+      gazeTargetX = 0;
+      gazeTargetY = 0;
+      if (!gazeFrame) gazeFrame = requestAnimationFrame(gazeLoop);
     });
 
     window.addEventListener('motionpref', () => {

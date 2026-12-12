@@ -2333,3 +2333,123 @@ html[data-reduced="true"] .stage * {
 .home-cv .cv-actions {
   margin-top: 20px;
 }
+
+/* ------------------------------------------------------------------
+   Games - shared shell used by every game component
+   ------------------------------------------------------------------ */
+.game-card {
+  border: 1px solid var(--hairline-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.6), rgba(9, 13, 22, 0.4));
+  padding: 24px;
+}
+
+.game-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.game-head h2 {
+  font-size: clamp(20px, 2vw, 26px);
+  margin-top: 6px;
+}
+
+.game-lede {
+  margin-top: 8px;
+  max-width: 62ch;
+  color: var(--color-body);
+  font-size: 14px;
+}
+
+.game-score {
+  display: flex;
+  gap: 22px;
+  font-family: var(--font-mono);
+}
+
+.game-score span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-meta);
+}
+
+.game-score strong {
+  font-size: 18px;
+  color: var(--color-ink);
+}
+
+.game-foot {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.game-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.game-result {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-meta);
+  letter-spacing: 0.02em;
+  min-height: 2.8em;
+  margin: 0;
+  flex: 1 1 260px;
+}
+
+.quiz {
+  margin-top: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  background: #0d1420;
+  padding: 18px;
+  /* fixed regions: a longer question or verdict can never move the page */
+  height: 320px;
+  overflow: hidden;
+}
+
+.quiz-case {
+  font-size: 14.5px;
+  color: var(--color-ink);
+  line-height: 1.6;
+  max-width: 78ch;
+  height: 6.4em;
+  overflow: hidden;
+}
+
+.quiz-verdict {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--color-body);
+  height: 5.4em;
+  overflow: hidden;
+  max-width: 78ch;
+}
+
+.quiz-verdict.is-right { color: var(--color-emerald); }
+.quiz-verdict.is-wrong { color: var(--color-amber); }
+
+.quiz-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.as-options {
+  height: 168px;
+  overflow: hidden;
+}
+
+.games-stack {
+  display: grid;
+  gap: 20px;
+}
