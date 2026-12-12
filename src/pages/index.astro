@@ -2,14 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CompanionStage from '../components/CompanionStage.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import PostCard from '../components/PostCard.astro';
 import { getCollection } from 'astro:content';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
 
 const description =
   'Mohamed Raslan, software test automation engineer in Cairo: test automation framework design, CI/CD execution pipelines, debugging and root-cause investigation.';
@@ -48,7 +43,7 @@ const person = {
 
         <div class="hero-cta" data-reveal style="--reveal-delay:180ms">
           <a class="btn btn-primary" href="/cv">View CV →</a>
-          <a class="btn btn-ghost" href="/blog">Read Blog</a>
+          <a class="btn btn-ghost" href="/projects">See Projects</a>
         </div>
 
         <dl class="hero-meta" data-reveal style="--reveal-delay:240ms">
@@ -84,11 +79,6 @@ const person = {
     <div class="section-label" data-reveal>Featured public projects (04)</div>
     <div class="grid-4">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
-    </div>
-
-    <div class="section-label" data-reveal>Latest writing (03)</div>
-    <div class="grid-3">
-      {posts.map((post, index) => <PostCard post={post} delay={index * 90} />)}
     </div>
   </div>
 </BaseLayout>

@@ -3,21 +3,18 @@ import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('blog'))
-    .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
   return rss({
-    title: 'Mohamed Raslan — Blog',
+    title: 'Mohamed Raslan — Projects',
     description:
-      'Notes on test automation, CI pipelines and test design by Mohamed Raslan, software test automation engineer.',
+      'Public test automation and CI projects by Mohamed Raslan, software test automation engineer.',
     site: context.site ?? 'https://mohamedraslan.github.io',
-    items: posts.map((post) => ({
-      title: post.data.title,
-      pubDate: post.data.date,
-      description: post.data.description,
-      link: `/blog/${post.id}/`,
-      categories: post.data.tags,
+    items: projects.map((project) => ({
+      title: project.data.title,
+      description: project.data.summary,
+      link: `/projects/${project.id}/`,
+      categories: project.data.tags,
     })),
     customData: '<language>en</language>',
   });

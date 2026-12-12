@@ -6,16 +6,12 @@ export async function GET(context: APIContext) {
   const base = site.href.replace(/\/$/, '');
 
   const projects = await getCollection('projects');
-  const posts = await getCollection('blog');
 
   const paths = [
     '/',
     '/projects/',
-    '/blog/',
     '/cv/',
-    '/lab/',
     ...projects.map((project) => `/projects/${project.id}/`),
-    ...posts.map((post) => `/blog/${post.id}/`),
   ];
 
   const body = paths
