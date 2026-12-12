@@ -10,6 +10,7 @@ export async function GET(context: APIContext) {
   const paths = [
     '/',
     '/projects/',
+    '/games/',
     '/cv/',
     ...projects.map((project) => `/projects/${project.id}/`),
   ];
