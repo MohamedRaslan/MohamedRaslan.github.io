@@ -36,7 +36,10 @@ const person = {
 
   <div class="container">
     <section class="hero">
-      <div>
+      <div class="hero-copy">
+        <div class="hero-arm-ghost" aria-hidden="true">
+          <img src="/assets/robotic-arm-cute.png" alt="" width="420" height="420" decoding="async" />
+        </div>
         <span class="badge" data-reveal><span class="dot" aria-hidden="true"></span>SOFTWARE TEST AUTOMATION ENGINEER</span>
         <h1 data-reveal style="--reveal-delay:60ms">Mohamed Raslan</h1>
         <p class="hero-lead" data-reveal style="--reveal-delay:120ms">
@@ -99,4 +102,10 @@ const person = {
       </div>
     </section>
   </div>
+
+  <script is:inline>
+    if (new URLSearchParams(location.search).get('arm') === 'bg') {
+      document.documentElement.setAttribute('data-arm-ghost', 'true');
+    }
+  </script>
 </BaseLayout>

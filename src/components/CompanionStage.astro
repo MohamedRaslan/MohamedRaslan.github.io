@@ -10,8 +10,9 @@ const { class: className = '' } = Astro.props;
   class={`stage ${className}`.trim()}
   id="companion-stage"
   data-state="idle"
+  data-marker="off"
   role="group"
-  aria-label="QA companion stage: a humanoid assistant, a scanner drone and a robotic arm inspecting a UI card while a test run cycles."
+  aria-label="QA companion stage: a humanoid assistant and a scanner drone inspecting a UI card while a test run cycles."
 >
   <div class="stage-inner">
   <div class="stage-grid" aria-hidden="true"></div>
@@ -27,6 +28,20 @@ const { class: className = '' } = Astro.props;
   </div>
 
   <div class="stage-bloom" data-bloom aria-hidden="true"></div>
+
+  <div class="defect-marker" aria-hidden="true">
+    <span class="defect-ring"></span>
+    <span class="defect-dot"></span>
+    <svg class="defect-check" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+    </svg>
+  </div>
 
   <div class="card-cell card-cell-top">
     <div class="ui-card card-top" data-card-top>
@@ -98,21 +113,6 @@ const { class: className = '' } = Astro.props;
       aria-hidden="true"
     />
   </div>
-
-  <div class="parallax parallax-arm" data-depth="0.3">
-    <div class="arm-state" data-arm-state>
-      <div class="arm-rotor" data-arm-rotor>
-        <img
-          class="layer layer-arm"
-          src="/assets/robotic-arm-cute.png"
-          alt="Cute robotic inspection arm"
-          width="250"
-          height="250"
-          decoding="async"
-        />
-      </div>
-    </div>
-  </div>
 </div>
 </div>
 
@@ -120,6 +120,7 @@ const { class: className = '' } = Astro.props;
   import { animate } from 'motion';
 
   type StageState = 'idle' | 'scan' | 'bug' | 'pass';
+  type MarkerState = 'off' | 'scan' | 'found' | 'verified';
 
   const stage = document.getElementById('companion-stage');
 
@@ -127,12 +128,9 @@ const { class: className = '' } = Astro.props;
     const pill = stage.querySelector<HTMLElement>('[data-pill]');
     const cardTop = stage.querySelector<HTMLElement>('[data-card-top]');
     const beam = stage.querySelector<HTMLElement>('[data-beam]');
-    const armState = stage.querySelector<HTMLElement>('[data-arm-state]');
-    const armRotor = stage.querySelector<HTMLElement>('[data-arm-rotor]');
     const stateLabel = stage.querySelector<HTMLElement>('[data-state-label]');
     const caption = document.querySelector<HTMLElement>('[data-stage-caption]');
     const captionText = document.querySelector<HTMLElement>('[data-caption-text]');
-    const simulate = document.querySelector<HTMLButtonElement>('[data-simulate-bug]');
     const bloom = stage.querySelector<HTMLElement>('[data-bloom]');
     const check = stage.querySelector<SVGElement>('[data-check]');
     const checkPath = stage.querySelector<SVGPathElement>('[data-check] path');
@@ -142,7 +140,6 @@ const { class: className = '' } = Astro.props;
     const alertSprites = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-alt'));
     const droneHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-drone');
     const humanHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-humanoid');
-    const armImg = stage.querySelector<HTMLElement>('.layer-arm');
 
     const DURATION: Record<StageState, number> = { idle: 2600, scan: 2600, bug: 3000, pass: 2800 };
 
@@ -160,27 +157,19 @@ const { class: className = '' } = Astro.props;
 
     let current: StageState = 'idle';
     let timer = 0;
-    let loops: Array<{ stop: () => void }> = [];
-    let beamLoop: { stop: () => void } | null = null;
+    let markerTimer = 0;
+    let sweep: { stop: () => void } | null = null;
 
-    const SPRING = { type: 'spring', stiffness: 260, damping: 18 } as const;
+    const EASE = [0.22, 1, 0.36, 1] as const;
 
-    /* ---------------------------------------------------- idle breathing */
-    function stopLoops() {
-      loops.forEach((loop) => loop.stop());
-      loops = [];
-      // motion can write one last frame after stop(); reset on the next frame
+    /* The stage is completely still between runs: no bob, no breathing, no
+       swing and no drifting loop anywhere inside it. */
+    function resetSprites() {
       requestAnimationFrame(() => {
-        [droneHappy, humanHappy, armImg, armRotor].forEach((el) => {
+        [droneHappy, humanHappy].forEach((el) => {
           if (el) el.style.transform = 'none';
         });
       });
-    }
-
-    // The stage is completely still between runs: no bob, no breathing, no
-    // swing and no drifting loop anywhere inside it.
-    function startLoops() {
-      stopLoops();
     }
 
     /* ---------------------------------------------------- sprite swaps */
@@ -189,32 +178,32 @@ const { class: className = '' } = Astro.props;
       const incoming = toAlert ? alertSprites : happy;
 
       // A pair never crossfades: the outgoing sprite is fully gone before the
-      // incoming one starts to appear, so both are never visible at once.
-      const OUT_MS = 140;
+      // incoming one starts to appear, so both are never visible at once. The
+      // gap is a single eased fade-through, with no translate, so nothing jumps.
+      const OUT_MS = 210;
+      const GAP_MS = 40;
+      const IN_MS = 280;
 
       outgoing.forEach((el) => {
         if (!animated) {
           el.style.opacity = '0';
-          el.style.transform = 'none';
           return;
         }
-        animate(el, { opacity: [1, 0] }, { duration: OUT_MS / 1000, ease: 'linear' });
+        animate(el, { opacity: [1, 0] }, { duration: OUT_MS / 1000, ease: 'easeInOut' });
       });
 
       incoming.forEach((el) => {
         if (!animated) {
           el.style.opacity = '1';
-          el.style.transform = 'none';
           return;
         }
-        // starts only after the outgoing sprite has reached zero opacity
         animate(
           el,
-          { opacity: [0, 1], y: [8, 0] },
+          { opacity: [0, 1] },
           {
-            duration: 0.34,
-            delay: OUT_MS / 1000,
-            ease: [0.22, 1, 0.36, 1],
+            duration: IN_MS / 1000,
+            delay: (OUT_MS + GAP_MS) / 1000,
+            ease: EASE,
           },
         );
       });
@@ -236,27 +225,60 @@ const { class: className = '' } = Astro.props;
       );
     }
 
+    /* ------------------------------------------------------ defect marker */
+    // The marker only ever changes opacity and colour: it is absolutely
+    // positioned, so the stage box and the page never move for it.
+    function setMarker(next: MarkerState) {
+      stage.dataset.marker = next;
+    }
+
     /* ---------------------------------------------------- scanner sweep */
+    // The drone casts a cone that eases back and forth across the card and
+    // reveals the defect as it passes. Transform and opacity only.
     function startBeam() {
       if (!beam) return;
+      sweep?.stop();
+      sweep = null;
+
       if (reduced()) {
         beam.style.opacity = '0.55';
         beam.style.transform = 'rotate(0deg)';
+        window.clearTimeout(markerTimer);
+        markerTimer = window.setTimeout(() => setMarker('scan'), 0);
         return;
       }
-      animate(beam, { opacity: [0, 0.8] }, { duration: 0.3, ease: 'easeOut' });
+
+      beam.style.transform = 'rotate(-24deg)';
+      sweep = animate(
+        beam,
+        { opacity: [0, 0.92], rotate: [-24, 24] },
+        {
+          duration: 2.4,
+          ease: 'easeInOut',
+          repeat: Infinity,
+          repeatType: 'mirror',
+        },
+      );
+
+      // the marker surfaces as the beam crosses the middle of the card
+      window.clearTimeout(markerTimer);
+      markerTimer = window.setTimeout(() => {
+        if (current === 'scan') setMarker('scan');
+      }, 820);
     }
 
     function stopBeam(animated = true) {
-      beamLoop?.stop();
-      beamLoop = null;
+      sweep?.stop();
+      sweep = null;
+      window.clearTimeout(markerTimer);
       if (!beam) return;
       if (!animated || reduced()) {
         beam.style.opacity = '0';
         beam.style.transform = 'rotate(0deg)';
         return;
       }
-      animate(beam, { opacity: 0 }, { duration: 0.2 });
+      // hold the current angle and fade out where it is, so the cone never snaps
+      animate(beam, { opacity: 0 }, { duration: 0.34, ease: 'easeOut' });
     }
 
     /* ----------------------------------------------------------- states */
@@ -291,115 +313,72 @@ const { class: className = '' } = Astro.props;
                 ? 'UTasks // SCANNING'
                 : 'UTasks // READY';
         if (animated && state !== 'idle') {
-          animate(pill, { opacity: [0.55, 1] }, { duration: 0.22, ease: 'easeOut' });
+          animate(pill, { opacity: [0.62, 1] }, { duration: 0.26, ease: 'easeOut' });
         }
       };
 
-      // the defect result lands on contact, so that pill is set in the contact beat
-      if (next !== 'bug' || !animated) setPill(next);
-
       if (next === 'bug') {
-        stopLoops();
+        // the sweep stops where it is; the marker it revealed is now the result
         stopBeam(animated);
-
-        // the gripper travels to the card: transform only, the slot box and the
-        // page never move
-        if (armRotor) {
-          if (animated) {
-            animate(
-              armRotor,
-              { rotate: [10, 15], x: [0, -74], y: [-10, -60] },
-              { duration: 0.42, ease: [0.3, 1, 0.4, 1] },
-            );
-          } else {
-            armRotor.style.transform = 'translate(-74px, -60px) rotate(15deg)';
-          }
-        }
-
-        // contact: the card takes the hit, the result lands, the companions react
-        const contact = () => {
-          swapSprites(true, true);
-          bloomPulse('245, 158, 11', 0.9, true);
-          setPill('bug');
-          if (cardTop) {
-            animate(
-              cardTop,
-              { x: [0, 18, 12], y: [0, -17, -12], rotate: [0, 4.5, 3] },
-              { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-            );
-          }
-          if (armRotor) {
-            animate(
-              armRotor,
-              { rotate: [15, 12], x: [-74, -66], y: [-60, -55] },
-              { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
-            );
-          }
-        };
-
-        if (animated) {
-          window.setTimeout(contact, 420);
-        } else {
-          swapSprites(true, false);
-          bloomPulse('245, 158, 11', 0.9, false);
-          if (cardTop) cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
-        }
-      } else if (next === 'pass') {
-        swapSprites(false, animated);
-        bloomPulse('16, 185, 129', 0.8, animated);
+        setMarker('found');
+        setPill('bug');
+        swapSprites(true, animated);
+        bloomPulse('245, 158, 11', 0.9, animated);
         if (cardTop) {
           if (animated) {
-            animate(cardTop, { x: 0, y: 0, rotate: 0 }, SPRING);
+            animate(
+              cardTop,
+              { x: [0, 12], y: [0, -12], rotate: [0, 3] },
+              { duration: 0.5, ease: EASE },
+            );
+          } else {
+            cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
+          }
+        }
+      } else if (next === 'pass') {
+        setPill('pass');
+        swapSprites(false, animated);
+        bloomPulse('16, 185, 129', 0.8, animated);
+        setMarker('verified');
+        if (cardTop) {
+          if (animated) {
+            animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.5, ease: EASE });
           } else {
             cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
           }
         }
-        if (armRotor) {
-          // beat 4: the arm returns to rest
-          if (animated) animate(armRotor, { rotate: 0, x: 0, y: 0 }, { duration: 0.6, ease: [0.22, 1, 0.36, 1] });
-          else armRotor.style.transform = 'rotate(0deg) translate(0, 0)';
-        }
         if (check && checkPath) {
           if (animated) {
-            animate(check, { opacity: [0, 1], scale: [0.7, 1] }, { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] });
-            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.38, delay: 0.08, ease: 'easeOut' });
+            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.34, ease: EASE });
+            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.4, delay: 0.1, ease: 'easeOut' });
           } else {
             check.style.opacity = '1';
             checkPath.style.strokeDashoffset = '0';
           }
         }
         stopBeam(animated);
-        if (animated) window.setTimeout(() => { if (current === 'pass') startLoops(); }, 380);
-        else startLoops();
       } else {
-        // idle and scan: happy sprites, arm at rest, no bloom
-        if (wasState === 'bug') swapSprites(false, animated);
-        if (armRotor) {
-          // beat 1 is the reach in the scan state; idle keeps the arm at rest
-          if (next === 'scan') {
-            if (animated) animate(armRotor, { rotate: 10, x: 0, y: -10 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
-            else armRotor.style.transform = 'rotate(10deg) translateY(-10px)';
-          } else if (animated) {
-            animate(armRotor, { rotate: 0, x: 0, y: 0 }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
-          } else {
-            armRotor.style.transform = 'rotate(0deg) translate(0, 0)';
-          }
-        }
+        // idle and scan: happy sprites, no bloom, no result
+        setPill(next);
+        if (wasState === 'bug' || wasState === 'pass') swapSprites(false, animated);
         if (cardTop) {
-          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.45, ease: EASE });
           else cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
         }
         if (bloom) {
-          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.3 });
+          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.34, ease: 'easeOut' });
           else bloom.style.opacity = '0';
         }
         if (check) {
-          if (animated) animate(check, { opacity: 0 }, { duration: 0.2 });
+          if (animated) animate(check, { opacity: 0 }, { duration: 0.24, ease: 'easeOut' });
           else check.style.opacity = '0';
         }
-        if (next === 'scan') startBeam();
-        else stopBeam(animated);
-        if (!loops.length) startLoops();
+        if (next === 'scan') {
+          startBeam();
+        } else {
+          stopBeam(animated);
+          setMarker('off');
+        }
       }
 
       if (captionText) captionText.textContent = COPY[next];
@@ -416,26 +395,6 @@ const { class: className = '' } = Astro.props;
       const index = order.indexOf(current);
       apply(order[(index + 1) % order.length] ?? 'idle');
     }
-
-    // There is no auto-cycle: the stage never changes state on its own and
-    // nothing on the page runs on a timer. Only a press moves it.
-
-    // One press runs the suite once: the drone scans, the run fails on the
-    // defect, the fix verifies, and the stage stops on the result.
-    let running = false;
-
-    function runSuite() {
-      if (running) return;
-      running = true;
-      apply('scan');
-      window.setTimeout(() => apply('bug'), 900);
-      window.setTimeout(() => apply('pass'), 2400);
-      window.setTimeout(() => {
-        running = false;
-      }, 3200);
-    }
-
-    // no control: the stage runs on its own
 
     /* Pointer gaze: the companions lean toward the cursor, eased and capped so
        nothing looks rubbery. Transform only, so no box ever changes. */
@@ -482,14 +441,13 @@ const { class: className = '' } = Astro.props;
     });
 
     window.addEventListener('motionpref', () => {
-      stopLoops();
+      resetSprites();
       stopBeam(false);
       window.clearTimeout(timer);
       if (bloom) bloom.style.opacity = '0';
       apply(current);
     });
 
-    startLoops();
     apply('idle');
   }
 </script>
