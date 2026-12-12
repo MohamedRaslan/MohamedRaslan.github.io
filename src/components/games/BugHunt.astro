@@ -96,6 +96,10 @@
     </div>
   </div>
 
+  <ol class="bh-log" data-bh-log aria-live="polite" aria-label="Attempts this round">
+    <li class="bh-empty" data-bh-empty>No attempts yet. Every click is listed here, oldest first.</li>
+  </ol>
+
   <footer class="game-foot">
     <div class="game-actions">
       <button class="btn btn-primary btn-sm" type="button" data-bh-start>Start the hunt</button>
@@ -337,6 +341,81 @@
     cursor: default;
   }
 
+  :global(.bh-log) {
+    /* reserved height: a long round scrolls inside this box and never moves the page */
+    height: 176px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    scrollbar-width: thin;
+  }
+
+  :global(.bh-empty) {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed rgba(148, 163, 184, 0.28);
+    color: var(--color-meta);
+    font-size: 13px;
+  }
+
+  :global(.bh-entry) {
+    display: grid;
+    gap: 3px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.6);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  :global(.bh-entry.is-right) {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  :global(.bh-entry.is-wrong) {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: rgba(245, 158, 11, 0.1);
+  }
+
+  :global(.bh-entry-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  :global(.bh-entry.is-right .bh-entry-head) {
+    color: var(--color-emerald);
+  }
+
+  :global(.bh-entry.is-wrong .bh-entry-head) {
+    color: var(--color-amber);
+  }
+
+  :global(.bh-entry-what) {
+    color: var(--color-ink);
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  :global(.bh-entry-why) {
+    color: var(--color-body);
+  }
+
   .game-foot {
     margin-top: 16px;
     display: flex;
@@ -385,6 +464,34 @@
     const startBtn = root.querySelector<HTMLButtonElement>('[data-bh-start]')!;
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-bh-reset]')!;
     const spots = Array.from(root.querySelectorAll<HTMLButtonElement>('.bug-hot[data-bug]'));
+    const log = root.querySelector<HTMLElement>('[data-bh-log]')!;
+
+    // Short names for the panel, so an entry says what was clicked.
+    const NAMES: Record<string, string> = {
+      'impossible-date': 'Due date',
+      'typo-option': 'Priority option',
+      'negative-estimate': 'Estimated time',
+      'progress-over-100': 'Progress',
+      'duplicate-save': 'Save buttons',
+      'wrong-total': 'Total',
+      'unassigned': 'Assignee',
+    };
+
+    const clearLog = () => {
+      log.innerHTML = '<li class="bh-empty" data-bh-empty>No attempts yet. Every click is listed here, oldest first.</li>';
+    };
+
+    const addEntry = (ok: boolean, what: string, why: string, penalty = '') => {
+      log.querySelector('[data-bh-empty]')?.remove();
+      const li = document.createElement('li');
+      li.className = `bh-entry ${ok ? 'is-right' : 'is-wrong'}`;
+      li.innerHTML = `<span class="bh-entry-head">${ok ? 'Found' : 'Wrong'}${
+        penalty ? ` <span>${penalty}</span>` : ''
+      }<span class="bh-entry-what">${what}</span></span><span class="bh-entry-why"></span>`;
+      li.querySelector('.bh-entry-why')!.textContent = why;
+      log.appendChild(li);
+      log.scrollTop = log.scrollHeight;
+    };
 
     // One line per hotspot: every click explains itself, right or wrong.
     const REASONS: Record<string, string> = {
@@ -429,6 +536,7 @@
       wrong = 0;
       left = LIMIT;
       spots.forEach((s) => s.classList.remove('is-found', 'is-wrong'));
+      clearLog();
       paint();
       running = true;
       screen.dataset.running = 'true';
@@ -457,7 +565,7 @@
             left = Math.max(0, left - PENALTY);
             spot.classList.add('is-wrong');
             window.setTimeout(() => spot.classList.remove('is-wrong'), 420);
-            resultEl.textContent = `${REASONS[spot.dataset.bug!] ?? 'That one is fine.'} Minus ${PENALTY} seconds.`;
+            addEntry(false, NAMES[spot.dataset.bug!] ?? 'That element', REASONS[spot.dataset.bug!] ?? 'That one is fine.', `-${PENALTY}s`);
             paint();
             return;
           }
@@ -465,7 +573,7 @@
           spot.classList.add('is-found');
           found += 1;
           paint();
-          resultEl.textContent = REASONS[spot.dataset.bug!] ?? `${found} of ${TOTAL} found.`;
+          addEntry(true, NAMES[spot.dataset.bug!] ?? 'Defect', REASONS[spot.dataset.bug!] ?? '');
           if (found === TOTAL) window.setTimeout(finish, 1800);
         }
       });
@@ -489,6 +597,7 @@
         s.classList.remove('is-found', 'is-wrong');
         delete s.dataset.done;
       });
+      clearLog();
       paint();
       resultEl.textContent = 'Six defects are waiting. Nothing is running.';
     });
