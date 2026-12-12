@@ -2441,7 +2441,8 @@ body {
 }
 
 #main {
-  flex: 1 0 auto;
+  /* the page ends where its content ends: no stretching to fill the viewport */
+  flex: 0 0 auto;
 }
 
 /* ------------------------------------------------------------------
