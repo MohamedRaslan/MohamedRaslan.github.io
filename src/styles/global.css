@@ -881,6 +881,17 @@ img {
   gap: 18px;
 }
 
+/* five project cards: three across, two under, at every desktop width */
+.grid-projects {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+@media (max-width: 860px) {
+  .grid-projects {
+    grid-template-columns: 1fr;
+  }
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2608,4 +2619,19 @@ body {
 .games-stack {
   display: grid;
   gap: 20px;
+}
+
+/* ------------------------------------------------------------------
+   Featured projects with five cards: three across on desktop, then
+   two, then one. Declared last so the four-card grid rules above do
+   not pull it back to two columns.
+   ------------------------------------------------------------------ */
+.grid-4.grid-projects {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+@media (max-width: 860px) {
+  .grid-4.grid-projects {
+    grid-template-columns: 1fr;
+  }
 }

@@ -69,8 +69,8 @@ const person = {
       </div>
     </section>
 
-    <div class="section-label" data-reveal>Featured projects (04)</div>
-    <div class="grid-4">
+    <div class="section-label">Featured projects ({String(projects.length).padStart(2, '0')})</div>
+    <div class="grid-4 grid-projects">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>
 
