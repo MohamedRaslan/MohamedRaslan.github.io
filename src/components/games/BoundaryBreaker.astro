@@ -31,6 +31,8 @@
     ))}
   </div>
 
+  <p class="bb-note" data-bb-note aria-live="polite">Pick a value to see where the edge is.</p>
+
   <footer class="game-foot">
     <div class="game-actions">
       <button class="btn btn-primary btn-sm" type="button" data-bb-check>Check my answer</button>
@@ -82,6 +84,27 @@
     border-color: var(--color-amber);
     background: rgba(245, 158, 11, 0.18);
   }
+  .bb-note {
+    /* reserved height: the explanation never moves the chips or the page */
+    min-height: 4.4em;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.55);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-body);
+    max-width: 78ch;
+  }
+  .bb-note.is-break {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--color-amber);
+  }
+  .bb-note.is-hold {
+    border-color: rgba(16, 185, 129, 0.4);
+    color: var(--color-emerald);
+  }
 </style>
 
 <script>
@@ -94,6 +117,23 @@
     const pickedEl = root.querySelector<HTMLElement>('[data-bb-picked]')!;
     const rightEl = root.querySelector<HTMLElement>('[data-bb-right]')!;
     const resultEl = root.querySelector<HTMLElement>('[data-bb-result]')!;
+    const noteEl = root.querySelector<HTMLElement>('[data-bb-note]')!;
+
+    // What each value does at the edge, in one or two lines.
+    const NOTES: Record<string, { text: string; breaks: boolean }> = {
+      '0': { text: 'Breaks the lower bound: the spec starts at 1, so 0 is one below the edge.', breaks: true },
+      '1': { text: 'Holds: 1 sits exactly on the lower bound, and the spec accepts it.', breaks: false },
+      '2': { text: 'Holds: 2 is inside 1..100 with room on both sides.', breaks: false },
+      '99': { text: 'Holds: 99 is inside the range, one below the top.', breaks: false },
+      '100': { text: 'Holds: 100 sits exactly on the upper bound, and the spec accepts it.', breaks: false },
+      '101': { text: 'Breaks the upper bound: the maximum is 100, so 101 is one past the edge.', breaks: true },
+      '-1': { text: 'Breaks the lower bound and the sign: negatives are outside 1..100.', breaks: true },
+      '1.5': { text: 'Breaks the integer rule: the field takes whole numbers, not fractions.', breaks: true },
+      '"10"': { text: 'Breaks the type: a quoted string is not a number, even when it reads like one.', breaks: true },
+      '1e2': { text: 'Breaks the integer form: 1e2 is scientific notation, not a whole-number literal.', breaks: true },
+      '  50  ': { text: 'Holds: surrounding spaces are trimmed, so this is 50, and 50 is inside the range.', breaks: false },
+      '999999999999': { text: 'Breaks the upper bound by far: 999999999999 is past 100 and past most integer limits.', breaks: true },
+    };
 
     const paint = () => {
       pickedEl.textContent = String(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').length);
@@ -103,6 +143,11 @@
       chip.addEventListener('click', () => {
         if (chip.classList.contains('is-right') || chip.classList.contains('is-missed')) return;
         chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        const note = NOTES[chip.dataset.value!];
+        if (note) {
+          noteEl.textContent = note.text;
+          noteEl.className = `bb-note ${note.breaks ? 'is-break' : 'is-hold'}`;
+        }
         paint();
       });
     });
@@ -139,6 +184,8 @@
       rightEl.textContent = '0';
       paint();
       resultEl.textContent = 'Pick the values a correct field must reject.';
+      noteEl.textContent = 'Pick a value to see where the edge is.';
+      noteEl.className = 'bb-note';
     });
 
     paint();

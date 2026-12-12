@@ -332,8 +332,8 @@
     font-size: 12px;
     color: var(--color-meta);
     letter-spacing: 0.02em;
-    /* room for two lines so a longer result never moves the page */
-    min-height: 2.8em;
+    /* room for three lines so a longer reason never moves the page */
+    min-height: 4.2em;
     margin: 0;
     flex: 1 1 260px;
   }
@@ -361,6 +361,17 @@
     const startBtn = root.querySelector<HTMLButtonElement>('[data-bh-start]')!;
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-bh-reset]')!;
     const spots = Array.from(root.querySelectorAll<HTMLButtonElement>('.bug-hot[data-bug]'));
+
+    // One or two lines per hotspot: every click explains itself, right or wrong.
+    const REASONS: Record<string, string> = {
+      'impossible-date': 'Impossible date: 31/02/2026 does not exist, and the field accepts it without complaint.',
+      'typo-option': 'Misspelt option: "Hihg" will never match the valid priority set, so the stored value is corrupt.',
+      'no-assignee': 'Unmarked required field: assignee is blank and not marked required, so a task saves with no owner.',
+      'duplicate-save': 'Duplicate control: two Save buttons do the same thing, so nobody can tell which one commits.',
+      'label-mismatch': 'Broken rule: the note says required fields are marked *, and no field carries an asterisk.',
+      'zero-total': 'Wrong calculation: a task with a 2h 30m estimate cannot total $0.00.',
+      'decoy-time': 'Not a defect: "2h 30m" is a valid free-text estimate. It looks odd, but the field accepts it.',
+    };
 
     let found = 0;
     let wrong = 0;
@@ -422,7 +433,7 @@
             left = Math.max(0, left - PENALTY);
             spot.classList.add('is-wrong');
             window.setTimeout(() => spot.classList.remove('is-wrong'), 420);
-            resultEl.textContent = `That one is fine. Minus ${PENALTY} seconds.`;
+            resultEl.textContent = `${REASONS[spot.dataset.bug!] ?? 'That one is fine.'} Minus ${PENALTY} seconds.`;
             paint();
             return;
           }
@@ -430,8 +441,8 @@
           spot.classList.add('is-found');
           found += 1;
           paint();
-          resultEl.textContent = found === TOTAL ? 'That was the last one.' : `${found} of ${TOTAL} found.`;
-          if (found === TOTAL) finish();
+          resultEl.textContent = REASONS[spot.dataset.bug!] ?? `${found} of ${TOTAL} found.`;
+          if (found === TOTAL) window.setTimeout(finish, 1800);
         }
       });
     });
