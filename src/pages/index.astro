@@ -8,6 +8,7 @@ import BugHunt from '../components/games/BugHunt.astro';
 import FlakyOrReal from '../components/games/FlakyOrReal.astro';
 import BoundaryBreaker from '../components/games/BoundaryBreaker.astro';
 import AssertIt from '../components/games/AssertIt.astro';
+import OpenSource from '../components/OpenSource.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
@@ -74,7 +75,7 @@ const person = {
       </div>
     </section>
 
-    <div class="section-label" data-reveal>Featured public projects (04)</div>
+    <div class="section-label" data-reveal>Featured projects (04)</div>
     <div class="grid-4">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>
@@ -86,6 +87,9 @@ const person = {
       <BoundaryBreaker />
       <AssertIt />
     </div>
+
+    <div class="section-label" data-reveal>Open source</div>
+    <OpenSource />
 
     <div class="section-label" data-reveal>Curriculum vitae</div>
     <section class="home-cv" id="cv">

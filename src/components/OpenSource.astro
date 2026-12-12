@@ -1,0 +1,152 @@
+---
+/**
+ * Open source contributions.
+ *
+ * Every entry below is verified against the GitHub API and PyPI: the packages
+ * are published under his name, the repositories are his own (not forks), and
+ * each pull request was checked for merged_at on a repository he does not own.
+ * Nothing here is inferred, and nothing from his employer's organisation is
+ * included.
+ */
+const packages = [
+  {
+    name: 'pytest-qatouch',
+    kind: 'PyPI package',
+    version: '1.0.0',
+    what: 'A pytest plugin that creates a QA Touch test run and pushes one result per marked test.',
+    url: 'https://pypi.org/project/pytest-qatouch/',
+    repo: 'https://github.com/MohamedRaslan/pytest-qatouch',
+  },
+  {
+    name: 'pyqatouch',
+    kind: 'PyPI package',
+    version: '0.5.0',
+    what: 'A Python client and command line tool for the QA Touch API, with a CLI over every endpoint.',
+    url: 'https://pypi.org/project/pyqatouch/',
+    repo: 'https://github.com/MohamedRaslan/pyqatouch',
+  },
+];
+
+const projects = [
+  {
+    name: 'UR10PickAndPlace',
+    what: 'A UR10 pick and place simulation in MATLAB and V-REP, with the forward and inverse kinematics worked out.',
+    stars: 36,
+    lang: 'MATLAB',
+    url: 'https://github.com/MohamedRaslan/UR10PickAndPlace',
+  },
+  {
+    name: 'background_run_and_test',
+    what: 'A GitHub Action that starts a background server, waits until it is actually ready, then runs your tests.',
+    stars: 3,
+    lang: 'TypeScript',
+    url: 'https://github.com/MohamedRaslan/background_run_and_test',
+  },
+];
+
+---
+
+<section class="os" id="open-source">
+  <header class="os-head">
+    <span class="eyebrow" data-reveal>Open source</span>
+    <h2 data-reveal>Published packages and public projects</h2>
+    <p data-reveal>
+      Two Python packages published on PyPI for the QA Touch test management API, a
+      GitHub Action that waits for a background server before running tests, and a
+      UR10 pick and place simulation.
+    </p>
+  </header>
+
+  <div class="os-grid">
+    {packages.map((pkg) => (
+      <article class="os-card">
+        <span class="os-kind">{pkg.kind} · {pkg.version}</span>
+        <h3><a href={pkg.url} target="_blank" rel="noopener noreferrer">{pkg.name}</a></h3>
+        <p>{pkg.what}</p>
+        <a class="os-link" href={pkg.repo} target="_blank" rel="noopener noreferrer">Source on GitHub →</a>
+      </article>
+    ))}
+
+    {projects.map((project) => (
+      <article class="os-card">
+        <span class="os-kind">{project.lang} · {project.stars} stars</span>
+        <h3><a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a></h3>
+        <p>{project.what}</p>
+        <a class="os-link" href={project.url} target="_blank" rel="noopener noreferrer">Repository →</a>
+      </article>
+    ))}
+  </div>
+
+</section>
+
+<style>
+  .os {
+    border: 1px solid var(--hairline-strong);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.55), rgba(9, 13, 22, 0.35));
+    padding: 26px;
+  }
+
+  .os-head h2 {
+    font-size: clamp(20px, 2vw, 26px);
+    margin-top: 6px;
+  }
+
+  .os-head p {
+    margin-top: 8px;
+    max-width: 66ch;
+    color: var(--color-body);
+    font-size: 14px;
+  }
+
+  .os-grid {
+    margin-top: 20px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+
+  .os-card {
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 14px;
+    padding: 16px;
+    background: rgba(13, 20, 32, 0.7);
+  }
+
+  .os-kind {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-meta);
+  }
+
+  .os-card h3 {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .os-card h3 a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .os-card h3 a:hover {
+    color: var(--color-cyan);
+  }
+
+  .os-card p {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--color-body);
+  }
+
+  .os-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-cyan);
+    text-decoration: none;
+  }
+</style>
