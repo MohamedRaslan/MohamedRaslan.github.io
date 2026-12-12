@@ -168,38 +168,16 @@ const { class: className = '' } = Astro.props;
       loops = [];
       // motion can write one last frame after stop(); reset on the next frame
       requestAnimationFrame(() => {
-        [droneHappy, humanHappy, armImg].forEach((el) => {
+        [droneHappy, humanHappy, armImg, armRotor].forEach((el) => {
           if (el) el.style.transform = 'none';
         });
       });
     }
 
+    // The stage is completely still between runs: no bob, no breathing, no
+    // swing and no drifting loop anywhere inside it.
     function startLoops() {
       stopLoops();
-      if (reduced()) return;
-      if (droneHappy) {
-        loops.push(
-          animate(
-            droneHappy,
-            { y: [0, -9, 0] },
-            { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
-          ),
-        );
-      }
-      if (humanHappy) {
-        loops.push(
-          animate(
-            humanHappy,
-            { y: [0, -3.5, 0] },
-            { duration: 3.9, repeat: Infinity, ease: 'easeInOut' },
-          ),
-        );
-      }
-      if (armRotor) {
-        loops.push(
-          animate(armRotor, { rotate: [-1.5, 1.5, -1.5] }, { duration: 5.4, repeat: Infinity, ease: 'easeInOut' }),
-        );
-      }
     }
 
     /* ---------------------------------------------------- sprite swaps */
@@ -257,18 +235,13 @@ const { class: className = '' } = Astro.props;
 
     /* ---------------------------------------------------- scanner sweep */
     function startBeam() {
-      if (beamLoop || !beam) return;
+      if (!beam) return;
       if (reduced()) {
         beam.style.opacity = '0.55';
         beam.style.transform = 'rotate(0deg)';
         return;
       }
-      animate(beam, { opacity: [0, 1] }, { duration: 0.25 });
-      beamLoop = animate(
-        beam,
-        { rotate: [-13, 13, -13] },
-        { duration: 3.1, repeat: Infinity, ease: 'easeInOut' },
-      );
+      animate(beam, { opacity: [0, 0.8] }, { duration: 0.3, ease: 'easeOut' });
     }
 
     function stopBeam(animated = true) {
@@ -335,13 +308,14 @@ const { class: className = '' } = Astro.props;
         }
         if (armRotor) {
           if (animated) {
+            // beat 2 and 3: the arm inspects the card, then stamps the result
             animate(
               armRotor,
-              { rotate: [-2, 13, 6, 9], y: [0, -13, -8, -10] },
-              { duration: 0.62, times: [0, 0.32, 0.7, 1], ease: [0.16, 1, 0.3, 1] },
+              { rotate: [10, 15, 11], y: [-10, -14, -11] },
+              { duration: 0.6, times: [0, 0.45, 1], ease: [0.22, 1, 0.36, 1] },
             );
           } else {
-            armRotor.style.transform = 'rotate(9deg) translateY(-10px)';
+            armRotor.style.transform = 'rotate(11deg) translateY(-11px)';
           }
         }
         stopBeam(animated);
@@ -356,7 +330,8 @@ const { class: className = '' } = Astro.props;
           }
         }
         if (armRotor) {
-          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { ...SPRING, stiffness: 180, damping: 20 });
+          // beat 4: the arm returns to rest
+          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.55, ease: [0.22, 1, 0.36, 1] });
           else armRotor.style.transform = 'rotate(0deg) translateY(0)';
         }
         if (check && checkPath) {
@@ -375,8 +350,15 @@ const { class: className = '' } = Astro.props;
         // idle and scan: happy sprites, arm at rest, no bloom
         if (wasState === 'bug') swapSprites(false, animated);
         if (armRotor) {
-          if (animated) animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.5, ease: [0.22, 1, 0.36, 1] });
-          else armRotor.style.transform = 'rotate(0deg) translateY(0)';
+          // beat 1 is the reach in the scan state; idle keeps the arm at rest
+          if (next === 'scan') {
+            if (animated) animate(armRotor, { rotate: 10, y: -10 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
+            else armRotor.style.transform = 'rotate(10deg) translateY(-10px)';
+          } else if (animated) {
+            animate(armRotor, { rotate: 0, y: 0 }, { duration: 0.4, ease: [0.22, 1, 0.36, 1] });
+          } else {
+            armRotor.style.transform = 'rotate(0deg) translateY(0)';
+          }
         }
         if (cardTop) {
           if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.45, ease: [0.22, 1, 0.36, 1] });
