@@ -6,7 +6,7 @@ category: test-automation
 categoryLabel: Test Automation
 icon: /assets/icons/pyqatouch.svg
 repo: https://github.com/MohamedRaslan/pyqatouch
-order: 2
+order: 3
 ---
 
 ## The problem
