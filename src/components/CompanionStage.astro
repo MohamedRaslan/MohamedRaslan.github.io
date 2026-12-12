@@ -1,6 +1,4 @@
 ---
-import HumanoidRig from './HumanoidRig.astro';
-
 interface Props {
   class?: string;
 }
@@ -15,102 +13,116 @@ const { class: className = '' } = Astro.props;
   data-marker="off"
   role="button"
   tabindex="0"
-  aria-label="QA companion stage: click to trigger a defect catch or verify the UTasks card."
+  aria-label="QA companion stage: a humanoid assistant and a scanner drone inspecting a UI card while a test run cycles. Click to step states."
 >
   <div class="stage-inner">
-  <div class="stage-grid" aria-hidden="true"></div>
+    <div class="stage-grid" aria-hidden="true"></div>
 
-  <div class="stage-hud" aria-hidden="true">
-    <span>STAGE 01 / UTASKS</span>
-    <span class="state" data-state-label>IDLE</span>
-  </div>
+    <div class="stage-hud" aria-hidden="true">
+      <span>STAGE 01 / UTASKS</span>
+      <span class="state" data-state-label>IDLE</span>
+    </div>
 
-  <div class="scanner-beam" data-beam aria-hidden="true">
-    <div class="scanner-cone"></div>
-    <div class="scanner-edge"></div>
-  </div>
+    <div class="scanner-beam" data-beam aria-hidden="true">
+      <div class="scanner-cone"></div>
+      <div class="scanner-edge"></div>
+    </div>
 
-  <div class="stage-bloom" data-bloom aria-hidden="true"></div>
+    <div class="stage-bloom" data-bloom aria-hidden="true"></div>
 
-  <div class="defect-marker" aria-hidden="true">
-    <span class="defect-ring"></span>
-    <span class="defect-dot"></span>
-    <svg class="defect-check" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3"
-        stroke-linecap="round"
-        stroke-linejoin="round"></path>
-    </svg>
-  </div>
-
-  <div class="card-cell card-cell-top">
-    <div class="ui-card card-top" data-card-top>
-      <div class="card-bob">
-        <div class="bar" style="width:66%"></div>
-        <div class="bar" style="width:92%"></div>
-        <div class="bar" style="width:47%"></div>
-        <span class="card-pill" data-pill>UTasks // READY</span>
-      </div>
-      <svg class="card-check" data-check viewBox="0 0 24 24" aria-hidden="true">
+    <div class="defect-marker" aria-hidden="true">
+      <span class="defect-ring"></span>
+      <span class="defect-dot"></span>
+      <svg class="defect-check" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
-          pathLength="1"
           fill="none"
           stroke="currentColor"
-          stroke-width="2.6"
+          stroke-width="3"
           stroke-linecap="round"
           stroke-linejoin="round"></path>
       </svg>
     </div>
-  </div>
 
-  <div class="card-cell card-cell-bottom" aria-hidden="true">
-    <div class="ui-card card-bottom">
-      <div class="card-bob">
-        <div class="bar" style="width:54%"></div>
-        <div class="bar" style="width:88%"></div>
-        <span class="card-pill is-pass">VERIFIED // PASS ✓</span>
+    <div class="card-cell card-cell-top">
+      <div class="ui-card card-top" data-card-top>
+        <div class="card-bob">
+          <div class="bar" style="width:66%"></div>
+          <div class="bar" style="width:92%"></div>
+          <div class="bar" style="width:47%"></div>
+          <span class="card-pill" data-pill>UTasks // READY</span>
+        </div>
+        <svg class="card-check" data-check viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
+            pathLength="1"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card-cell card-cell-bottom" aria-hidden="true">
+      <div class="ui-card card-bottom">
+        <div class="card-bob">
+          <div class="bar" style="width:54%"></div>
+          <div class="bar" style="width:88%"></div>
+          <span class="card-pill is-pass">VERIFIED // PASS ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="parallax parallax-humanoid" data-depth="0.55">
+      <div class="actor actor-humanoid" data-humanoid-actor>
+        <img
+          class="layer layer-humanoid sprite-happy"
+          src="/assets/humanoid-happy.png"
+          alt="Cute chibi humanoid QA assistant"
+          width="245"
+          height="305"
+          decoding="async"
+        />
+        <img
+          class="layer layer-humanoid sprite-alt"
+          src="/assets/humanoid-alert.png"
+          alt=""
+          width="245"
+          height="305"
+          decoding="async"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+
+    <div class="parallax parallax-drone" data-depth="1">
+      <div class="actor actor-drone" data-drone-actor>
+        <img
+          class="layer layer-drone sprite-happy"
+          src="/assets/drone-happy.png"
+          alt="Cute scanner micro-drone"
+          width="205"
+          height="170"
+          decoding="async"
+        />
+        <img
+          class="layer layer-drone sprite-alt"
+          src="/assets/drone-alert.png"
+          alt=""
+          width="205"
+          height="170"
+          decoding="async"
+          aria-hidden="true"
+        />
       </div>
     </div>
   </div>
-
-  <div class="parallax parallax-humanoid" data-depth="0.55">
-    <HumanoidRig
-      id="stage-humanoid"
-      class="layer layer-humanoid"
-      size={245}
-      label="Articulated chibi humanoid QA assistant"
-    />
-  </div>
-
-  <div class="parallax parallax-drone" data-depth="1">
-    <img
-      class="layer layer-drone sprite-happy"
-      src="/assets/drone-happy.png"
-      alt="Cute scanner micro-drone"
-      width="205"
-      height="170"
-      decoding="async"
-    />
-    <img
-      class="layer layer-drone sprite-alt"
-      src="/assets/drone-alert.png"
-      alt=""
-      width="205"
-      height="170"
-      decoding="async"
-      aria-hidden="true"
-    />
-  </div>
-</div>
 </div>
 
 <script>
   import { animate } from 'motion';
-  import { createHumanoidController } from '../scripts/humanoid';
 
   type StageState = 'idle' | 'scan' | 'bug' | 'pass';
   type MarkerState = 'off' | 'scan' | 'found' | 'verified';
@@ -128,22 +140,18 @@ const { class: className = '' } = Astro.props;
     const check = stage.querySelector<SVGElement>('[data-check]');
     const checkPath = stage.querySelector<SVGPathElement>('[data-check] path');
     const layers = Array.from(stage.querySelectorAll<HTMLElement>('.parallax'));
+    const humanoidActor = stage.querySelector<HTMLElement>('[data-humanoid-actor]');
+    const droneActor = stage.querySelector<HTMLElement>('[data-drone-actor]');
 
     const happy = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-happy'));
     const alertSprites = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-alt'));
-    const droneHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-drone');
-    const humanoidSvg = stage.querySelector<SVGSVGElement>('#stage-humanoid');
-    const humanoid = humanoidSvg ? createHumanoidController(humanoidSvg) : null;
 
-    const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-btn]'));
+    const DURATION: Record<StageState, number> = { idle: 2600, scan: 3000, bug: 3000, pass: 2800 };
 
-    const DURATION: Record<StageState, number> = { idle: 2600, scan: 2800, bug: 3000, pass: 2800 };
-
-    // One short line per state: clear feedback in sync with the stage.
     const COPY: Record<StageState, string> = {
-      idle: 'Watching the visitor. Click the stage to test.',
-      scan: 'Running. The drone scans the card.',
-      bug: 'Failed. A defect was found on the card.',
+      idle: 'Watching the visitor. The suite cycles on its own.',
+      scan: 'Running. The drone scans the card while R-01 inspects.',
+      bug: 'Failed. A defect was caught on the card!',
       pass: 'Passed. The card is verified.',
     };
 
@@ -156,16 +164,97 @@ const { class: className = '' } = Astro.props;
     let timer = 0;
     let markerTimer = 0;
     let sweep: { stop: () => void } | null = null;
+    let beamFade: { stop: () => void } | null = null;
     let spriteAnims: { stop: () => void }[] = [];
+    let actorAnims: { stop: () => void }[] = [];
 
     const EASE = [0.22, 1, 0.36, 1] as const;
 
-    /* The stage is completely still between runs: no bob, no breathing, no
-       swing and no drifting loop anywhere inside it. */
-    function resetSprites() {
-      requestAnimationFrame(() => {
-        if (droneHappy) droneHappy.style.transform = 'none';
-      });
+    const stopActorAnims = () => {
+      actorAnims.forEach((a) => a.stop());
+      actorAnims = [];
+    };
+
+    /* Expressive full-body acting for the cel-shaded humanoid & drone */
+    function act(state: StageState, animated: boolean) {
+      stopActorAnims();
+      if (!animated) {
+        if (humanoidActor) humanoidActor.style.transform = 'none';
+        if (droneActor) droneActor.style.transform = 'none';
+        return;
+      }
+
+      if (humanoidActor) {
+        if (state === 'idle') {
+          actorAnims.push(
+            animate(
+              humanoidActor,
+              { y: [0, -5, 0], rotate: [-1.5, 2, -1.5], scaleY: [1, 1.022, 1] },
+              { duration: 2.6, repeat: Infinity, ease: 'easeInOut' },
+            ),
+          );
+        } else if (state === 'scan') {
+          actorAnims.push(
+            animate(
+              humanoidActor,
+              { x: [0, 10, 7], y: [0, -3, -2], rotate: [0, 4.5, 3], scale: [1, 1.02, 1.01] },
+              { duration: 1.4, ease: EASE },
+            ),
+          );
+        } else if (state === 'bug') {
+          actorAnims.push(
+            animate(
+              humanoidActor,
+              { x: [0, -4, 3, 0], y: [0, -18, -3, -9, -2], rotate: [0, -4, 3, -1.5, 0], scale: [1, 1.06, 1.02, 1.04, 1.01] },
+              { duration: 0.95, ease: EASE },
+            ),
+          );
+        } else if (state === 'pass') {
+          actorAnims.push(
+            animate(
+              humanoidActor,
+              { x: 0, y: [0, -14, 0, -9, 0], rotate: [0, -3.5, 2.5, -2, 0], scale: [1, 1.04, 1, 1.03, 1] },
+              { duration: 1.35, repeat: Infinity, ease: 'easeInOut' },
+            ),
+          );
+        }
+      }
+
+      if (droneActor) {
+        if (state === 'idle') {
+          actorAnims.push(
+            animate(
+              droneActor,
+              { y: [0, -9, 0], rotate: [-2.5, 2.5, -2.5] },
+              { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
+            ),
+          );
+        } else if (state === 'scan') {
+          actorAnims.push(
+            animate(
+              droneActor,
+              { x: [-8, 10, -8], y: [-4, 2, -4], rotate: [-5, 5, -5] },
+              { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+            ),
+          );
+        } else if (state === 'bug') {
+          actorAnims.push(
+            animate(
+              droneActor,
+              { y: [0, -12, -4, -8, -4], rotate: [0, 7, -5, 2, 0] },
+              { duration: 0.85, ease: EASE },
+            ),
+          );
+        } else if (state === 'pass') {
+          actorAnims.push(
+            animate(
+              droneActor,
+              { x: 0, y: [0, -11, 0], rotate: [-2, 3, -2] },
+              { duration: 1.6, repeat: Infinity, ease: 'easeInOut' },
+            ),
+          );
+        }
+      }
     }
 
     /* ---------------------------------------------------- sprite swaps */
@@ -179,10 +268,9 @@ const { class: className = '' } = Astro.props;
       const outgoing = toAlert ? happy : alertSprites;
       const incoming = toAlert ? alertSprites : happy;
 
-      // Smooth fade-through so outgoing and incoming frames never snap or clash.
-      const OUT_MS = 240;
-      const GAP_MS = 50;
-      const IN_MS = 360;
+      const OUT_MS = 200;
+      const GAP_MS = 40;
+      const IN_MS = 300;
 
       outgoing.forEach((el) => {
         if (!animated) {
@@ -225,24 +313,22 @@ const { class: className = '' } = Astro.props;
       animate(
         bloom,
         { opacity: [0, peak, peak * 0.42], scale: [0.72, 1.1, 1] },
-        { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
+        { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
       );
     }
 
     /* ------------------------------------------------------ defect marker */
-    // The marker only ever changes opacity and colour: it is absolutely
-    // positioned, so the stage box and the page never move for it.
     function setMarker(next: MarkerState) {
       stage.dataset.marker = next;
     }
 
     /* ---------------------------------------------------- scanner sweep */
-    // The drone casts a cone that eases back and forth across the card and
-    // reveals the defect as it passes. Transform and opacity only.
     function startBeam() {
       if (!beam) return;
       sweep?.stop();
       sweep = null;
+      beamFade?.stop();
+      beamFade = null;
 
       if (reduced()) {
         beam.style.opacity = '0.55';
@@ -257,14 +343,13 @@ const { class: className = '' } = Astro.props;
         beam,
         { opacity: [0, 1], rotate: [-26, 26] },
         {
-          duration: 3.6,
+          duration: 3.4,
           ease: 'easeInOut',
           repeat: Infinity,
           repeatType: 'mirror',
         },
       );
 
-      // the marker surfaces as the beam crosses the middle of the card
       window.clearTimeout(markerTimer);
       markerTimer = window.setTimeout(() => {
         if (current === 'scan') setMarker('scan');
@@ -274,6 +359,8 @@ const { class: className = '' } = Astro.props;
     function stopBeam(animated = true) {
       sweep?.stop();
       sweep = null;
+      beamFade?.stop();
+      beamFade = null;
       window.clearTimeout(markerTimer);
       if (!beam) return;
       if (!animated || reduced()) {
@@ -281,8 +368,7 @@ const { class: className = '' } = Astro.props;
         beam.style.transform = 'rotate(0deg)';
         return;
       }
-      // hold the current angle and fade out where it is, so the cone never snaps
-      animate(beam, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' });
+      beamFade = animate(beam, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' });
     }
 
     /* ----------------------------------------------------------- states */
@@ -317,26 +403,21 @@ const { class: className = '' } = Astro.props;
                 ? 'UTasks // SCANNING'
                 : 'UTasks // READY';
         if (animated && state !== 'idle') {
-          animate(pill, { opacity: [0.62, 1] }, { duration: 0.42, ease: 'easeOut' });
+          animate(pill, { opacity: [0.62, 1] }, { duration: 0.36, ease: 'easeOut' });
         }
       };
 
+      act(next, animated);
+
       if (next === 'bug') {
-        // the sweep stops where it is; the marker it revealed is now the result
         stopBeam(animated);
         setMarker('found');
         setPill('bug');
         swapSprites(true, animated);
-        humanoid?.setMood('alert');
-        humanoid?.setPose('alert', animated ? 0.36 : 0);
         bloomPulse('245, 158, 11', 0.9, animated);
         if (cardTop) {
           if (animated) {
-            animate(
-              cardTop,
-              { x: [0, 12], y: [0, -12], rotate: [0, 3] },
-              { duration: 0.8, ease: EASE },
-            );
+            animate(cardTop, { x: [0, 12], y: [0, -12], rotate: [0, 3] }, { duration: 0.75, ease: EASE });
           } else {
             cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
           }
@@ -344,21 +425,16 @@ const { class: className = '' } = Astro.props;
       } else if (next === 'pass') {
         setPill('pass');
         swapSprites(false, animated);
-        humanoid?.setMood('pass');
-        humanoid?.setPose('celebrate', animated ? 0.42 : 0);
         bloomPulse('16, 185, 129', 0.8, animated);
         setMarker('verified');
         if (cardTop) {
-          if (animated) {
-            animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.8, ease: EASE });
-          } else {
-            cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
-          }
+          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.75, ease: EASE });
+          else cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
         }
         if (check && checkPath) {
           if (animated) {
-            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.52, ease: EASE });
-            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.62, delay: 0.14, ease: 'easeOut' });
+            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.5, ease: EASE });
+            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.6, delay: 0.12, ease: 'easeOut' });
           } else {
             check.style.opacity = '1';
             checkPath.style.strokeDashoffset = '0';
@@ -366,39 +442,30 @@ const { class: className = '' } = Astro.props;
         }
         stopBeam(animated);
       } else {
-        // idle and scan: happy sprites, no bloom, no result
         setPill(next);
         if (wasState === 'bug' || wasState === 'pass') swapSprites(false, animated);
         if (cardTop) {
-          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.75, ease: EASE });
+          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.7, ease: EASE });
           else cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
         }
         if (bloom) {
-          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' });
+          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.55, ease: 'easeOut' });
           else bloom.style.opacity = '0';
         }
         if (check) {
-          if (animated) animate(check, { opacity: 0 }, { duration: 0.4, ease: 'easeOut' });
+          if (animated) animate(check, { opacity: 0 }, { duration: 0.35, ease: 'easeOut' });
           else check.style.opacity = '0';
         }
         if (next === 'scan') {
-          humanoid?.setMood('scan');
-          humanoid?.setPose('scan', animated ? 0.48 : 0);
           startBeam();
         } else {
-          humanoid?.setMood('happy');
-          humanoid?.setPose(wasState === 'pass' ? 'idle' : 'wave', animated ? 0.48 : 0);
           stopBeam(animated);
           setMarker('off');
         }
       }
 
       if (captionText) captionText.textContent = COPY[next];
-      stageButtons.forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.stageBtn === next));
-      });
 
-      // the stage cycles on its own, but only when motion is allowed
       window.clearTimeout(timer);
       if (!reduced()) {
         timer = window.setTimeout(() => advance(), DURATION[next]);
@@ -411,7 +478,7 @@ const { class: className = '' } = Astro.props;
       apply(order[(index + 1) % order.length] ?? 'idle');
     }
 
-    // Interactive click on stage: trigger a bug catch, verify it, or start a fresh scan.
+    // Clicking the stage directly steps to the next dramatic moment while keeping auto-cycle running
     stage.addEventListener('click', () => {
       if (current === 'idle' || current === 'scan') apply('bug');
       else if (current === 'bug') apply('pass');
@@ -427,15 +494,7 @@ const { class: className = '' } = Astro.props;
       }
     });
 
-    stageButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.stageBtn as StageState | undefined;
-        if (target) apply(target);
-      });
-    });
-
-    /* Pointer gaze: the companions lean toward the cursor, eased and capped so
-       nothing looks rubbery. Transform only, so no box ever changes. */
+    /* Pointer parallax gaze */
     let gazeX = 0;
     let gazeY = 0;
     let gazeTargetX = 0;
@@ -445,12 +504,11 @@ const { class: className = '' } = Astro.props;
     function paintGaze() {
       layers.forEach((layer) => {
         const depth = Number(layer.dataset.depth ?? '0.5');
-        const max = 16 * depth;
+        const max = 14 * depth;
         const x = Math.max(-max, Math.min(max, gazeX * max));
         const y = Math.max(-max, Math.min(max, gazeY * max * 0.7));
         layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       });
-      humanoid?.lookAt(gazeX, gazeY);
     }
 
     function gazeLoop() {
@@ -477,14 +535,6 @@ const { class: className = '' } = Astro.props;
       gazeTargetX = 0;
       gazeTargetY = 0;
       if (!gazeFrame) gazeFrame = requestAnimationFrame(gazeLoop);
-    });
-
-    window.addEventListener('motionpref', () => {
-      resetSprites();
-      stopBeam(false);
-      window.clearTimeout(timer);
-      if (bloom) bloom.style.opacity = '0';
-      apply(current);
     });
 
     apply('idle');

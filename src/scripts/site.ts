@@ -1,5 +1,3 @@
-import { animate, inView } from 'motion';
-
 const root = document.documentElement;
 
 const prefersReduced = () =>
@@ -14,10 +12,6 @@ function paintThemeButton() {
   const light = root.getAttribute('data-theme') === 'light';
   themeBtn.setAttribute('aria-pressed', String(light));
   themeBtn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
-  const sun = themeBtn.querySelector<SVGElement>('.icon-sun');
-  const moon = themeBtn.querySelector<SVGElement>('.icon-moon');
-  if (sun) sun.hidden = light;
-  if (moon) moon.hidden = !light;
 }
 
 themeBtn?.addEventListener('click', () => {
@@ -71,43 +65,28 @@ document.addEventListener('click', (event) => {
 /* ---------------------------------------------------- staggered reveals */
 const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
 
-function settle(el: HTMLElement) {
-  el.style.opacity = '1';
-  el.style.transform = 'translate3d(0,0,0)';
-  el.classList.add('is-in');
-}
-
 if (revealEls.length) {
-  if (prefersReduced()) {
+  if (prefersReduced() || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-in'));
   } else {
-    revealEls.forEach((el) => {
-      const cssDelay = el.style.getPropertyValue('--reveal-delay').trim();
-      const delayMs = cssDelay.endsWith('ms')
-        ? Number.parseFloat(cssDelay)
-        : cssDelay.endsWith('s')
-          ? Number.parseFloat(cssDelay) * 1000
-          : Number(el.dataset.revealDelay ?? '0');
-      const delay = Number.isFinite(delayMs) ? Math.max(0, delayMs) / 1000 : 0;
-      inView(
-        el,
-        () => {
-          animate(
-            el,
-            { opacity: [0, 1], y: [22, 0] },
-            { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
-          );
-          el.classList.add('is-in');
-        },
-        { amount: 0.12, margin: '0px 0px -8% 0px' },
-      );
-    });
-    // Safety net: nothing stays invisible if the observer never fires.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -4% 0px' },
+    );
+
+    revealEls.forEach((el) => observer.observe(el));
+
+    // Safety net: nothing stays hidden if an observer misses it.
     window.setTimeout(() => {
-      revealEls.forEach((el) => {
-        if (!el.classList.contains('is-in')) settle(el);
-      });
-    }, 2500);
+      revealEls.forEach((el) => el.classList.add('is-in'));
+    }, 1400);
   }
 }
 
