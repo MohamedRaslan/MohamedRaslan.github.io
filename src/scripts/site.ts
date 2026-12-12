@@ -14,6 +14,10 @@ function paintThemeButton() {
   const light = root.getAttribute('data-theme') === 'light';
   themeBtn.setAttribute('aria-pressed', String(light));
   themeBtn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+  const sun = themeBtn.querySelector<SVGElement>('.icon-sun');
+  const moon = themeBtn.querySelector<SVGElement>('.icon-moon');
+  if (sun) sun.hidden = light;
+  if (moon) moon.hidden = !light;
 }
 
 themeBtn?.addEventListener('click', () => {
@@ -36,11 +40,32 @@ const reduceBtn = null as HTMLButtonElement | null;
 const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
 
-menuBtn?.addEventListener('click', () => {
-  if (!drawer) return;
-  const open = drawer.dataset.open !== 'true';
+const setDrawerOpen = (open: boolean) => {
+  if (!drawer || !menuBtn) return;
   drawer.dataset.open = String(open);
   menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+};
+
+menuBtn?.addEventListener('click', () => {
+  if (!drawer) return;
+  setDrawerOpen(drawer.dataset.open !== 'true');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && drawer?.dataset.open === 'true') {
+    setDrawerOpen(false);
+    menuBtn?.focus();
+  }
+});
+
+document.addEventListener('click', (event) => {
+  if (drawer?.dataset.open !== 'true') return;
+  const target = event.target as Node | null;
+  if (!target) return;
+  if (!drawer.contains(target) && !menuBtn?.contains(target)) {
+    setDrawerOpen(false);
+  }
 });
 
 /* ---------------------------------------------------- staggered reveals */
@@ -57,7 +82,13 @@ if (revealEls.length) {
     revealEls.forEach((el) => el.classList.add('is-in'));
   } else {
     revealEls.forEach((el) => {
-      const delay = Number(el.dataset.revealDelay ?? '0') / 1000;
+      const cssDelay = el.style.getPropertyValue('--reveal-delay').trim();
+      const delayMs = cssDelay.endsWith('ms')
+        ? Number.parseFloat(cssDelay)
+        : cssDelay.endsWith('s')
+          ? Number.parseFloat(cssDelay) * 1000
+          : Number(el.dataset.revealDelay ?? '0');
+      const delay = Number.isFinite(delayMs) ? Math.max(0, delayMs) / 1000 : 0;
       inView(
         el,
         () => {

@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
+import { games } from '../data/games';
 
 export async function GET(context: APIContext) {
   const site = context.site ?? new URL('https://mohamedraslan.github.io');
@@ -13,6 +14,7 @@ export async function GET(context: APIContext) {
     '/games/',
     '/cv/',
     ...projects.map((project) => `/projects/${project.id}/`),
+    ...games.map((game) => `/games/${game.slug}/`),
   ];
 
   const body = paths

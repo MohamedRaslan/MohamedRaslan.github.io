@@ -1,4 +1,6 @@
 ---
+import HumanoidRig from './HumanoidRig.astro';
+
 interface Props {
   class?: string;
 }
@@ -11,8 +13,9 @@ const { class: className = '' } = Astro.props;
   id="companion-stage"
   data-state="idle"
   data-marker="off"
-  role="group"
-  aria-label="QA companion stage: a humanoid assistant and a scanner drone inspecting a UI card while a test run cycles."
+  role="button"
+  tabindex="0"
+  aria-label="QA companion stage: click to trigger a defect catch or verify the UTasks card."
 >
   <div class="stage-inner">
   <div class="stage-grid" aria-hidden="true"></div>
@@ -75,22 +78,11 @@ const { class: className = '' } = Astro.props;
   </div>
 
   <div class="parallax parallax-humanoid" data-depth="0.55">
-    <img
-      class="layer layer-humanoid sprite-happy"
-      src="/assets/humanoid-happy.png"
-      alt="Cute chibi humanoid QA assistant"
-      width="245"
-      height="305"
-      decoding="async"
-    />
-    <img
-      class="layer layer-humanoid sprite-alt"
-      src="/assets/humanoid-alert.png"
-      alt=""
-      width="245"
-      height="305"
-      decoding="async"
-      aria-hidden="true"
+    <HumanoidRig
+      id="stage-humanoid"
+      class="layer layer-humanoid"
+      size={245}
+      label="Articulated chibi humanoid QA assistant"
     />
   </div>
 
@@ -118,6 +110,7 @@ const { class: className = '' } = Astro.props;
 
 <script>
   import { animate } from 'motion';
+  import { createHumanoidController } from '../scripts/humanoid';
 
   type StageState = 'idle' | 'scan' | 'bug' | 'pass';
   type MarkerState = 'off' | 'scan' | 'found' | 'verified';
@@ -139,13 +132,16 @@ const { class: className = '' } = Astro.props;
     const happy = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-happy'));
     const alertSprites = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-alt'));
     const droneHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-drone');
-    const humanHappy = stage.querySelector<HTMLElement>('.sprite-happy.layer-humanoid');
+    const humanoidSvg = stage.querySelector<SVGSVGElement>('#stage-humanoid');
+    const humanoid = humanoidSvg ? createHumanoidController(humanoidSvg) : null;
 
-    const DURATION: Record<StageState, number> = { idle: 2600, scan: 2600, bug: 3000, pass: 2800 };
+    const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-btn]'));
 
-    // One short line per state: the caption block must never change height.
+    const DURATION: Record<StageState, number> = { idle: 2600, scan: 2800, bug: 3000, pass: 2800 };
+
+    // One short line per state: clear feedback in sync with the stage.
     const COPY: Record<StageState, string> = {
-      idle: 'Watching the visitor. The suite cycles on its own.',
+      idle: 'Watching the visitor. Click the stage to test.',
       scan: 'Running. The drone scans the card.',
       bug: 'Failed. A defect was found on the card.',
       pass: 'Passed. The card is verified.',
@@ -156,9 +152,11 @@ const { class: className = '' } = Astro.props;
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let current: StageState = 'idle';
+    let showingAlert = false;
     let timer = 0;
     let markerTimer = 0;
     let sweep: { stop: () => void } | null = null;
+    let spriteAnims: { stop: () => void }[] = [];
 
     const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -166,30 +164,34 @@ const { class: className = '' } = Astro.props;
        swing and no drifting loop anywhere inside it. */
     function resetSprites() {
       requestAnimationFrame(() => {
-        [droneHappy, humanHappy].forEach((el) => {
-          if (el) el.style.transform = 'none';
-        });
+        if (droneHappy) droneHappy.style.transform = 'none';
       });
     }
 
     /* ---------------------------------------------------- sprite swaps */
     function swapSprites(toAlert: boolean, animated: boolean) {
+      if (toAlert === showingAlert && animated) return;
+      showingAlert = toAlert;
+
+      spriteAnims.forEach((anim) => anim.stop());
+      spriteAnims = [];
+
       const outgoing = toAlert ? happy : alertSprites;
       const incoming = toAlert ? alertSprites : happy;
 
-      // A pair never crossfades: the outgoing sprite is fully gone before the
-      // incoming one starts to appear, so both are never visible at once. The
-      // gap is a single eased fade-through, with no translate, so nothing jumps.
-      const OUT_MS = 320;
-      const GAP_MS = 70;
-      const IN_MS = 460;
+      // Smooth fade-through so outgoing and incoming frames never snap or clash.
+      const OUT_MS = 240;
+      const GAP_MS = 50;
+      const IN_MS = 360;
 
       outgoing.forEach((el) => {
         if (!animated) {
           el.style.opacity = '0';
           return;
         }
-        animate(el, { opacity: [1, 0] }, { duration: OUT_MS / 1000, ease: 'easeInOut' });
+        spriteAnims.push(
+          animate(el, { opacity: 0 }, { duration: OUT_MS / 1000, ease: 'easeInOut' }),
+        );
       });
 
       incoming.forEach((el) => {
@@ -197,14 +199,16 @@ const { class: className = '' } = Astro.props;
           el.style.opacity = '1';
           return;
         }
-        animate(
-          el,
-          { opacity: [0, 1] },
-          {
-            duration: IN_MS / 1000,
-            delay: (OUT_MS + GAP_MS) / 1000,
-            ease: EASE,
-          },
+        spriteAnims.push(
+          animate(
+            el,
+            { opacity: 1 },
+            {
+              duration: IN_MS / 1000,
+              delay: (OUT_MS + GAP_MS) / 1000,
+              ease: EASE,
+            },
+          ),
         );
       });
     }
@@ -248,7 +252,7 @@ const { class: className = '' } = Astro.props;
         return;
       }
 
-      beam.style.transform = 'rotate(-24deg)';
+      beam.style.transform = 'rotate(-26deg)';
       sweep = animate(
         beam,
         { opacity: [0, 1], rotate: [-26, 26] },
@@ -323,6 +327,8 @@ const { class: className = '' } = Astro.props;
         setMarker('found');
         setPill('bug');
         swapSprites(true, animated);
+        humanoid?.setMood('alert');
+        humanoid?.setPose('alert', animated ? 0.36 : 0);
         bloomPulse('245, 158, 11', 0.9, animated);
         if (cardTop) {
           if (animated) {
@@ -338,6 +344,8 @@ const { class: className = '' } = Astro.props;
       } else if (next === 'pass') {
         setPill('pass');
         swapSprites(false, animated);
+        humanoid?.setMood('pass');
+        humanoid?.setPose('celebrate', animated ? 0.42 : 0);
         bloomPulse('16, 185, 129', 0.8, animated);
         setMarker('verified');
         if (cardTop) {
@@ -374,14 +382,21 @@ const { class: className = '' } = Astro.props;
           else check.style.opacity = '0';
         }
         if (next === 'scan') {
+          humanoid?.setMood('scan');
+          humanoid?.setPose('scan', animated ? 0.48 : 0);
           startBeam();
         } else {
+          humanoid?.setMood('happy');
+          humanoid?.setPose(wasState === 'pass' ? 'idle' : 'wave', animated ? 0.48 : 0);
           stopBeam(animated);
           setMarker('off');
         }
       }
 
       if (captionText) captionText.textContent = COPY[next];
+      stageButtons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.stageBtn === next));
+      });
 
       // the stage cycles on its own, but only when motion is allowed
       window.clearTimeout(timer);
@@ -395,6 +410,29 @@ const { class: className = '' } = Astro.props;
       const index = order.indexOf(current);
       apply(order[(index + 1) % order.length] ?? 'idle');
     }
+
+    // Interactive click on stage: trigger a bug catch, verify it, or start a fresh scan.
+    stage.addEventListener('click', () => {
+      if (current === 'idle' || current === 'scan') apply('bug');
+      else if (current === 'bug') apply('pass');
+      else apply('scan');
+    });
+
+    stage.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (current === 'idle' || current === 'scan') apply('bug');
+        else if (current === 'bug') apply('pass');
+        else apply('scan');
+      }
+    });
+
+    stageButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.stageBtn as StageState | undefined;
+        if (target) apply(target);
+      });
+    });
 
     /* Pointer gaze: the companions lean toward the cursor, eased and capped so
        nothing looks rubbery. Transform only, so no box ever changes. */
@@ -412,6 +450,7 @@ const { class: className = '' } = Astro.props;
         const y = Math.max(-max, Math.min(max, gazeY * max * 0.7));
         layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       });
+      humanoid?.lookAt(gazeX, gazeY);
     }
 
     function gazeLoop() {

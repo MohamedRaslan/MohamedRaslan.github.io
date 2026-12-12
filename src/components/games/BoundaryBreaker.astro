@@ -37,7 +37,9 @@
     ))}
   </div>
 
-  <p class="bb-note" data-bb-note aria-live="polite">Pick a value to see where the edge is.</p>
+  <p class="bb-note" data-bb-note aria-live="polite">
+    Select every value the field must reject, then press Check. After checking, click any chip to inspect why.
+  </p>
 
   <footer class="game-foot">
     <div class="game-actions">
@@ -54,10 +56,10 @@
     padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid rgba(56, 189, 248, 0.3);
-    background: rgba(56, 189, 248, 0.08);
+    background: var(--cyan-soft);
     font-family: var(--font-mono);
     font-size: 12.5px;
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
   }
   .bb-spec p {
     margin: 0;
@@ -65,7 +67,7 @@
 
   .bb-spec-rule {
     margin-top: 6px !important;
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
     font-size: 13px;
     line-height: 1.5;
     color: var(--color-body);
@@ -77,7 +79,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    min-height: 120px;
+    min-height: 100px;
     align-content: flex-start;
   }
   .bb-chip {
@@ -85,32 +87,31 @@
     font-size: 13px;
     padding: 9px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-elevated);
     color: var(--color-ink);
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
   .bb-chip[aria-pressed='true'] {
-    border-color: rgba(56, 189, 248, 0.7);
-    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.75);
+    background: var(--cyan-soft);
   }
   .bb-chip.is-right {
     border-color: var(--color-emerald);
-    background: rgba(16, 185, 129, 0.2);
+    background: var(--emerald-soft);
   }
   .bb-chip.is-missed {
     border-color: var(--color-amber);
-    background: rgba(245, 158, 11, 0.18);
+    background: var(--amber-soft);
   }
   .bb-note {
-    /* reserved height: the explanation never moves the chips or the page */
-    min-height: 4.4em;
+    min-height: 3.6em;
     margin: 14px 0 0;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-subtle);
     font-size: 13px;
     line-height: 1.5;
     color: var(--color-body);
@@ -118,11 +119,11 @@
   }
   .bb-note.is-break {
     border-color: rgba(245, 158, 11, 0.45);
-    color: var(--color-amber);
+    color: var(--color-amber-text);
   }
   .bb-note.is-hold {
     border-color: rgba(16, 185, 129, 0.4);
-    color: var(--color-emerald);
+    color: var(--color-emerald-text);
   }
 </style>
 
@@ -131,48 +132,74 @@
   if (root) {
     // values a correct implementation must reject for "integer 1..100"
     const MUST_REJECT = new Set(['0', '101', '-1', '1.5', 'abc', '1000', '100.5']);
-    // accepted: 1, 2, 99, 100, and "  50  " (surrounding whitespace is not a value error)
+    // accepted: 1, 50, 99, 100, and "  50  " (surrounding whitespace is trimmed)
     const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.bb-chip'));
     const pickedEl = root.querySelector<HTMLElement>('[data-bb-picked]')!;
     const rightEl = root.querySelector<HTMLElement>('[data-bb-right]')!;
     const resultEl = root.querySelector<HTMLElement>('[data-bb-result]')!;
     const noteEl = root.querySelector<HTMLElement>('[data-bb-note]')!;
 
+    let checked = false;
+
+    const notifyGuide = (detail: Record<string, unknown>) => {
+      window.dispatchEvent(new CustomEvent('qa-guide', { detail }));
+    };
+
+    const markComplete = () => {
+      try {
+        const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+        done.add('boundary-breaker');
+        localStorage.setItem('mr-games-done', JSON.stringify(Array.from(done)));
+      } catch {}
+    };
+
     // What each value does at the edge, in one line.
     const NOTES: Record<string, { text: string; breaks: boolean }> = {
-      '0': { text: 'Breaks the lower bound: the field starts at 1, so 0 is below the edge.', breaks: true },
-      '1': { text: 'Holds: 1 sits exactly on the lower bound, and the spec accepts it.', breaks: false },
-      '50': { text: 'Holds: 50 is inside 1..100 with room on both sides.', breaks: false },
-      '99': { text: 'Holds: 99 is inside the range, one below the top.', breaks: false },
-      '100': { text: 'Holds: 100 sits exactly on the upper bound, and the spec accepts it.', breaks: false },
-      '101': { text: 'Breaks the upper bound: the field stops at 100, so 101 is above the edge.', breaks: true },
-      '-1': { text: 'Breaks the lower bound: a negative quantity is outside 1..100.', breaks: true },
-      '1.5': { text: 'Breaks the integer rule: the field takes whole numbers, not fractions.', breaks: true },
-      'abc': { text: 'Breaks the number rule: letters are not a quantity at all.', breaks: true },
-      '1000': { text: 'Breaks the upper bound: 1000 is ten times the maximum.', breaks: true },
-      '100.5': { text: 'Breaks the upper bound and the integer rule: it is past 100 and not whole.', breaks: true },
-      '  50  ': { text: 'Holds: the spaces around it are trimmed, so this is 50, inside the range.', breaks: false },
+      '0': { text: '0 — Breaks the lower bound: the field starts at 1, so 0 is below the edge.', breaks: true },
+      '1': { text: '1 — Holds: 1 sits exactly on the lower bound, and the spec accepts it.', breaks: false },
+      '50': { text: '50 — Holds: 50 is inside 1..100 with room on both sides.', breaks: false },
+      '99': { text: '99 — Holds: 99 is inside the range, one below the top.', breaks: false },
+      '100': { text: '100 — Holds: 100 sits exactly on the upper bound, and the spec accepts it.', breaks: false },
+      '101': { text: '101 — Breaks the upper bound: the field stops at 100, so 101 is above the edge.', breaks: true },
+      '-1': { text: '-1 — Breaks the lower bound: a negative quantity is outside 1..100.', breaks: true },
+      '1.5': { text: '1.5 — Breaks the integer rule: the field takes whole numbers, not fractions.', breaks: true },
+      'abc': { text: 'abc — Breaks the number rule: letters are not a quantity at all.', breaks: true },
+      '1000': { text: '1000 — Breaks the upper bound: 1000 is ten times the maximum.', breaks: true },
+      '100.5': { text: '100.5 — Breaks the upper bound and the integer rule: it is past 100 and not whole.', breaks: true },
+      '  50  ': { text: '"  50  " — Holds: surrounding spaces are trimmed, leaving 50 inside the range.', breaks: false },
     };
 
     const paint = () => {
-      pickedEl.textContent = String(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').length);
+      const count = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').length;
+      pickedEl.textContent = String(count);
+      return count;
     };
 
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
-        if (chip.classList.contains('is-right') || chip.classList.contains('is-missed')) return;
-        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-        const note = NOTES[chip.dataset.value!];
-        if (note) {
-          noteEl.textContent = note.text;
-          noteEl.className = `bb-note ${note.breaks ? 'is-break' : 'is-hold'}`;
+        if (checked) {
+          // After checking, clicking any chip explains why it breaks or holds.
+          const note = NOTES[chip.dataset.value!];
+          if (note) {
+            noteEl.textContent = note.text;
+            noteEl.className = `bb-note ${note.breaks ? 'is-break' : 'is-hold'}`;
+          }
+          return;
         }
-        paint();
+        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        const count = paint();
+        noteEl.className = 'bb-note';
+        noteEl.textContent =
+          count === 0
+            ? 'Select every value the field must reject, then press Check.'
+            : `${count} ${count === 1 ? 'value' : 'values'} selected. Press "Check my answer" when ready.`;
       });
     });
 
     root.querySelector('[data-bb-check]')?.addEventListener('click', () => {
+      checked = true;
       let right = 0;
+      let wrongPicks = 0;
       chips.forEach((chip) => {
         const value = chip.dataset.value!;
         const picked = chip.getAttribute('aria-pressed') === 'true';
@@ -185,17 +212,87 @@
           chip.classList.add('is-missed');
         } else if (!shouldReject && picked) {
           chip.classList.add('is-missed');
+          wrongPicks += 1;
         }
       });
       rightEl.textContent = String(right);
       const total = MUST_REJECT.size;
-      resultEl.textContent =
-        right === total
-          ? `All ${total} rejecting values found. The four you should leave alone: 1, 2, 99, 100.`
-          : `${right} of ${total} rejecting values found. Green is right, amber is a miss or a wrong pick.`;
+      const perfect = right === total && wrongPicks === 0;
+      if (perfect) markComplete();
+      resultEl.textContent = perfect
+        ? `Spot on! All ${total} invalid values caught with zero false positives. The five valid ones: 1, 50, 99, 100, and "  50  ".`
+        : `${right} of ${total} invalid values caught${
+            wrongPicks > 0 ? `, plus ${wrongPicks} valid ${wrongPicks === 1 ? 'value' : 'values'} flagged by mistake` : ''
+          }. Green is right, amber is a miss or wrong pick.`;
+      noteEl.className = 'bb-note';
+      noteEl.textContent = 'Click any chip above to inspect why it breaks or holds against 1..100.';
+      notifyGuide({
+        message: perfect
+          ? 'Flawless boundary analysis! Every invalid edge caught with zero false positives.'
+          : `You caught ${right}/${total} invalid values${wrongPicks > 0 ? ` (${wrongPicks} valid selected)` : ''}. Click any amber chip to inspect why!`,
+        mood: perfect ? 'pass' : 'alert',
+        pose: perfect ? 'celebrate' : 'think',
+        selector: perfect ? undefined : '[data-bb-note]',
+        ttl: 4200,
+      });
+    });
+
+    window.addEventListener('qa-guide-hint-request', () => {
+      if (checked) {
+        notifyGuide({
+          message: 'Click any chip on the board to see why it passes or breaks the 1..100 integer spec, or press Reset to try again!',
+          mood: 'happy',
+          selector: '[data-bb-values]',
+          open: true,
+        });
+        return;
+      }
+      // Check if user accidentally selected a valid value first
+      const wrongPicked = chips.find(
+        (c) => c.getAttribute('aria-pressed') === 'true' && !MUST_REJECT.has(c.dataset.value!),
+      );
+      if (wrongPicked) {
+        const val = wrongPicked.dataset.value!;
+        wrongPicked.setAttribute('data-bb-hint', 'active');
+        notifyGuide({
+          message:
+            val === '  50  '
+              ? 'Take a second look at this highlighted chip — standard input trimming turns it into a valid whole number!'
+              : `Double-check the highlighted chip (${val}) — remember 1..100 is inclusive on both ends!`,
+          mood: 'alert',
+          selector: '[data-bb-hint="active"]',
+          tone: 'alert',
+          open: true,
+        });
+        window.setTimeout(() => wrongPicked.removeAttribute('data-bb-hint'), 5000);
+        return;
+      }
+      // Otherwise spotlight one unpicked invalid value
+      const missedInvalid = chips.find(
+        (c) => c.getAttribute('aria-pressed') !== 'true' && MUST_REJECT.has(c.dataset.value!),
+      );
+      if (missedInvalid) {
+        missedInvalid.setAttribute('data-bb-hint', 'active');
+        notifyGuide({
+          message: 'Check this highlighted value against the spec: whole numbers, 1 to 100 inclusive. Should a correct field reject it?',
+          mood: 'scan',
+          selector: '[data-bb-hint="active"]',
+          open: true,
+        });
+        window.setTimeout(() => missedInvalid.removeAttribute('data-bb-hint'), 5000);
+        return;
+      }
+      notifyGuide({
+        message: 'Looks like you’ve selected all the right boundary breakers! Hit "Check my answer" now!',
+        mood: 'pass',
+        selector: '[data-bb-check]',
+        tone: 'pass',
+        open: true,
+      });
     });
 
     root.querySelector('[data-bb-reset]')?.addEventListener('click', () => {
+      checked = false;
       chips.forEach((chip) => {
         chip.setAttribute('aria-pressed', 'false');
         chip.classList.remove('is-right', 'is-missed');
@@ -203,7 +300,7 @@
       rightEl.textContent = '0';
       paint();
       resultEl.textContent = 'Pick the values a correct field must reject.';
-      noteEl.textContent = 'Pick a value to see where the edge is.';
+      noteEl.textContent = 'Select every value the field must reject, then press Check. After checking, click any chip to inspect why.';
       noteEl.className = 'bb-note';
     });
 

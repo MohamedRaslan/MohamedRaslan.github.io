@@ -1,0 +1,622 @@
+---
+import HumanoidRig from './HumanoidRig.astro';
+---
+
+<aside
+  class="qa-guide no-print"
+  id="qa-guide"
+  data-open="false"
+  aria-label="Interactive QA Guide"
+>
+  <div class="guide-bubble" data-guide-bubble hidden>
+    <div class="guide-bubble-head">
+      <span class="guide-id">
+        <span class="guide-dot" data-guide-dot aria-hidden="true"></span>
+        R-01 · QA GUIDE
+      </span>
+      <button
+        class="guide-close"
+        type="button"
+        data-guide-collapse
+        aria-label="Minimize QA guide"
+        title="Minimize"
+      >
+        −
+      </button>
+    </div>
+
+    <p class="guide-msg" data-guide-msg aria-live="polite">
+      Hi! I'm R-01. I can highlight things on this page or coach you through the QA games.
+    </p>
+
+    <div class="guide-actions" data-guide-actions>
+      <button class="guide-btn guide-btn-primary" type="button" data-guide-tour>Tour page</button>
+      <button class="guide-btn" type="button" data-guide-hint hidden>Hint</button>
+      <button class="guide-btn" type="button" data-guide-wave>Wave</button>
+    </div>
+  </div>
+
+  <button
+    class="guide-avatar"
+    type="button"
+    data-guide-toggle
+    aria-expanded="false"
+    aria-label="Open interactive QA guide"
+    title="Talk to R-01 QA Guide"
+  >
+    <span class="guide-avatar-ring" aria-hidden="true"></span>
+    <HumanoidRig
+      id="floating-humanoid"
+      class="guide-rig"
+      size={86}
+      label="R-01 interactive QA guide humanoid"
+    />
+    <span class="guide-pill-label" data-guide-pill>Guide</span>
+  </button>
+</aside>
+
+<style is:global>
+  /* Spotlight ring applied to any page element the guide points at */
+  .qa-spotlight {
+    position: relative;
+    outline: 2px solid var(--color-cyan) !important;
+    outline-offset: 5px;
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2), 0 0 28px rgba(56, 189, 248, 0.35) !important;
+    border-radius: 12px;
+    animation: qa-spotlight-pulse 1.6s ease-in-out infinite;
+    z-index: 30;
+  }
+
+  .qa-spotlight[data-spotlight-tone="alert"] {
+    outline-color: var(--color-amber) !important;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22), 0 0 28px rgba(245, 158, 11, 0.38) !important;
+  }
+
+  .qa-spotlight[data-spotlight-tone="pass"] {
+    outline-color: var(--color-emerald) !important;
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22), 0 0 28px rgba(16, 185, 129, 0.38) !important;
+  }
+
+  @keyframes qa-spotlight-pulse {
+    0%, 100% {
+      outline-offset: 4px;
+    }
+    50% {
+      outline-offset: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qa-spotlight {
+      animation: none;
+    }
+  }
+</style>
+
+<style>
+  .qa-guide {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .guide-bubble,
+  .guide-avatar {
+    pointer-events: auto;
+  }
+
+  .guide-bubble {
+    width: min(310px, calc(100vw - 32px));
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+    color: var(--color-body);
+    transform-origin: bottom right;
+    animation: guide-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes guide-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .guide-bubble-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .guide-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-cyan-text);
+  }
+
+  .guide-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    box-shadow: 0 0 8px currentColor;
+    color: var(--color-cyan);
+  }
+
+  .guide-dot[data-mood="alert"] {
+    background: var(--color-amber);
+    color: var(--color-amber);
+  }
+
+  .guide-dot[data-mood="pass"] {
+    background: var(--color-emerald);
+    color: var(--color-emerald);
+  }
+
+  .guide-close {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    color: var(--color-meta);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+
+  .guide-close:hover {
+    color: var(--color-ink);
+    border-color: var(--hairline-strong);
+    background: var(--cyan-soft);
+  }
+
+  .guide-msg {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .guide-btn {
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-subtle);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+
+  .guide-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: var(--cyan-soft);
+    transform: translateY(-1px);
+  }
+
+  .guide-btn-primary {
+    background: var(--color-cyan);
+    border-color: transparent;
+    color: #06121f;
+    font-weight: 700;
+  }
+
+  .guide-btn-primary:hover {
+    background: #7dd3fc;
+    color: #06121f;
+  }
+
+  .guide-avatar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 10px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .guide-avatar:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .guide-avatar-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    pointer-events: none;
+  }
+
+  .guide-rig {
+    width: 78px;
+    height: auto;
+    filter: drop-shadow(0 8px 16px rgba(2, 6, 23, 0.35));
+  }
+
+  .guide-pill-label {
+    margin-top: -2px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-cyan-text);
+  }
+
+  .qa-guide[data-open="true"] .guide-pill-label {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .qa-guide {
+      right: 12px;
+      bottom: 12px;
+    }
+    .guide-rig {
+      width: 64px;
+    }
+  }
+</style>
+
+<script>
+  import { createHumanoidController, type HumanoidMood, type HumanoidPose } from '../scripts/humanoid';
+
+  interface GuideEventDetail {
+    message?: string;
+    mood?: HumanoidMood;
+    pose?: HumanoidPose;
+    selector?: string;
+    tone?: 'cyan' | 'pass' | 'alert';
+    open?: boolean;
+    ttl?: number;
+  }
+
+  interface TourStep {
+    selector: string;
+    message: string;
+    mood?: HumanoidMood;
+    pose?: HumanoidPose;
+  }
+
+  const root = document.getElementById('qa-guide');
+  if (root) {
+    const bubble = root.querySelector<HTMLElement>('[data-guide-bubble]')!;
+    const msgEl = root.querySelector<HTMLElement>('[data-guide-msg]')!;
+    const dotEl = root.querySelector<HTMLElement>('[data-guide-dot]')!;
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-guide-toggle]')!;
+    const collapseBtn = root.querySelector<HTMLButtonElement>('[data-guide-collapse]')!;
+    const tourBtn = root.querySelector<HTMLButtonElement>('[data-guide-tour]')!;
+    const hintBtn = root.querySelector<HTMLButtonElement>('[data-guide-hint]')!;
+    const waveBtn = root.querySelector<HTMLButtonElement>('[data-guide-wave]')!;
+    const svg = root.querySelector<SVGSVGElement>('#floating-humanoid');
+
+    const humanoid = svg ? createHumanoidController(svg) : null;
+
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const isGamePage = path.startsWith('/games/') && path !== '/games';
+    const isGamesGallery = path === '/games';
+
+    let activeHighlight: HTMLElement | null = null;
+    let revertTimer = 0;
+    let tourIndex = -1;
+
+    const clearHighlight = () => {
+      if (activeHighlight) {
+        activeHighlight.classList.remove('qa-spotlight');
+        delete activeHighlight.dataset.spotlightTone;
+        activeHighlight = null;
+      }
+    };
+
+    const highlightElement = (selector: string, tone: 'cyan' | 'pass' | 'alert' = 'cyan') => {
+      clearHighlight();
+      const target = document.querySelector<HTMLElement>(selector);
+      if (!target) return null;
+      activeHighlight = target;
+      target.classList.add('qa-spotlight');
+      target.dataset.spotlightTone = tone;
+
+      const rect = target.getBoundingClientRect();
+      const inView = rect.top >= 80 && rect.bottom <= window.innerHeight - 40;
+      if (!inView) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => {
+          const r = target.getBoundingClientRect();
+          humanoid?.pointToward(r.left + r.width * 0.5, r.top + r.height * 0.5);
+        }, 380);
+      } else {
+        humanoid?.pointToward(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+      }
+
+      // Clear highlight once the user interacts with it
+      target.addEventListener('click', () => clearHighlight(), { once: true });
+      return target;
+    };
+
+    const setOpen = (open: boolean, persist = true) => {
+      root.dataset.open = String(open);
+      bubble.hidden = !open;
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        clearHighlight();
+        tourIndex = -1;
+        tourBtn.textContent = isGamePage ? 'Show rules' : 'Tour page';
+      }
+      if (persist) {
+        try {
+          sessionStorage.setItem('mr-guide-open', String(open));
+        } catch {}
+      }
+    };
+
+    const say = (detail: GuideEventDetail) => {
+      window.clearTimeout(revertTimer);
+      if (detail.open) setOpen(true, false);
+      if (detail.message) msgEl.textContent = detail.message;
+
+      const mood = detail.mood ?? 'happy';
+      humanoid?.setMood(mood);
+      dotEl.dataset.mood = mood;
+
+      if (detail.selector) {
+        const found = highlightElement(detail.selector, detail.tone ?? (mood === 'alert' ? 'alert' : mood === 'pass' ? 'pass' : 'cyan'));
+        if (!found && detail.pose) humanoid?.setPose(detail.pose);
+      } else {
+        clearHighlight();
+        if (detail.pose) humanoid?.setPose(detail.pose);
+      }
+
+      if (detail.ttl && detail.ttl > 0) {
+        revertTimer = window.setTimeout(() => {
+          humanoid?.setMood('happy');
+          humanoid?.setPose('idle');
+          dotEl.dataset.mood = 'happy';
+        }, detail.ttl);
+      }
+    };
+
+    // Build page-specific guided tour stops
+    const getTourSteps = (): TourStep[] => {
+      if (path === '/') {
+        return [
+          {
+            selector: '#companion-stage',
+            message: 'Click this live QA stage (or the pills below it) to trigger scans, catch bugs, and verify passes!',
+            mood: 'scan',
+          },
+          {
+            selector: '.grid-projects',
+            message: 'Here are Mohamed’s featured engineering & test automation case studies — click any card to read how it works.',
+            mood: 'happy',
+          },
+          {
+            selector: '.hero-cta',
+            message: 'Jump straight to the printable CV or challenge yourself in the 4 interactive QA Games — I’ll coach you there!',
+            mood: 'pass',
+          },
+        ];
+      }
+      if (path === '/projects') {
+        return [
+          {
+            selector: '.filter-bar',
+            message: 'Filter projects by Test Automation, CI/CD, or Robotics & Systems right here.',
+            mood: 'scan',
+          },
+          {
+            selector: '[data-project-grid]',
+            message: 'Each card opens a detailed technical case study with architecture notes and code.',
+            mood: 'happy',
+          },
+        ];
+      }
+      if (path === '/cv') {
+        return [
+          {
+            selector: '[data-print]',
+            message: 'Need a clean PDF? This button formats the entire CV into a crisp A4 print layout.',
+            mood: 'scan',
+          },
+          {
+            selector: '.timeline',
+            message: 'Mohamed’s career timeline — leading web & desktop test automation teams and CI/CD pipelines.',
+            mood: 'happy',
+          },
+          {
+            selector: '.cert-list',
+            message: 'Three ISTQB certifications: Foundation (CTFL), Agile Tester (CTFL-AT), and Mobile (CTFL-MAT).',
+            mood: 'pass',
+          },
+        ];
+      }
+      if (isGamesGallery) {
+        return [
+          {
+            selector: '.game-gallery',
+            message: 'Pick any of the four QA mini-games! Clear a game to earn its green badge — and ask me for hints anytime inside.',
+            mood: 'happy',
+          },
+        ];
+      }
+      if (isGamePage) {
+        return [
+          {
+            selector: '.how-to',
+            message: 'Read the quick rules here, then press Start below. Click "Hint" anytime if you want me to spotlight a clue!',
+            mood: 'scan',
+          },
+          {
+            selector: '.game-card',
+            message: 'Play right here! I’ll watch your moves, celebrate catches, and help if you get stuck.',
+            mood: 'happy',
+          },
+        ];
+      }
+      return [
+        {
+          selector: '.site-header',
+          message: 'Use the top navigation to jump to Home, Projects, QA Games, or CV.',
+          mood: 'happy',
+        },
+      ];
+    };
+
+    // Configure buttons & welcome copy per page
+    if (isGamePage) {
+      hintBtn.hidden = false;
+      tourBtn.textContent = 'Show rules';
+      msgEl.textContent =
+        'Ready to test? Press Start to play — click "Hint" anytime and I’ll highlight a clue for you!';
+    } else if (isGamesGallery) {
+      msgEl.textContent =
+        'Welcome to the QA Arcade! Pick a game and I’ll jump in as your live testing sidekick.';
+    } else if (path === '/cv') {
+      msgEl.textContent =
+        'Viewing Mohamed’s CV. Want me to highlight the PDF print button, timeline, or certifications?';
+    } else if (path === '/projects') {
+      msgEl.textContent =
+        'Explore case studies across Test Automation, CI/CD, and Robotics. Click "Tour page" to spotlight key areas.';
+    }
+
+    tourBtn.addEventListener('click', () => {
+      const steps = getTourSteps();
+      if (!steps.length) return;
+      tourIndex += 1;
+      if (tourIndex >= steps.length) {
+        tourIndex = -1;
+        clearHighlight();
+        tourBtn.textContent = isGamePage ? 'Show rules' : 'Tour page';
+        say({
+          message: 'Tour complete! Click me anytime if you need help or a hint.',
+          mood: 'pass',
+          pose: 'celebrate',
+          ttl: 2400,
+        });
+        return;
+      }
+      const step = steps[tourIndex];
+      tourBtn.textContent =
+        tourIndex + 1 < steps.length ? `Next (${tourIndex + 1}/${steps.length}) →` : 'Finish tour ✓';
+      say({
+        message: step.message,
+        mood: step.mood ?? 'scan',
+        selector: step.selector,
+      });
+    });
+
+    hintBtn.addEventListener('click', () => {
+      humanoid?.setMood('scan');
+      humanoid?.setPose('think');
+      dotEl.dataset.mood = 'scan';
+      window.dispatchEvent(new CustomEvent('qa-guide-hint-request'));
+    });
+
+    waveBtn.addEventListener('click', () => {
+      clearHighlight();
+      say({
+        message: 'Hey there! All joints calibrated and ready to hunt bugs.',
+        mood: 'happy',
+        pose: 'wave',
+        ttl: 2800,
+      });
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      const next = root.dataset.open !== 'true';
+      setOpen(next);
+      if (next) {
+        humanoid?.setMood('happy');
+        humanoid?.setPose('wave');
+        revertTimer = window.setTimeout(() => humanoid?.setPose('idle'), 1800);
+      }
+    });
+
+    collapseBtn.addEventListener('click', () => {
+      setOpen(false);
+      humanoid?.setMood('happy');
+      humanoid?.setPose('idle');
+    });
+
+    // Listen to custom events dispatched by games or interactive sections
+    window.addEventListener('qa-guide', (event) => {
+      const detail = (event as CustomEvent<GuideEventDetail>).detail;
+      if (detail) say(detail);
+    });
+
+    // Subtle eye tracking toward cursor when not highlighting a target
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (activeHighlight || !svg) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const nx = (event.clientX - (rect.left + rect.width * 0.5)) / 320;
+        const ny = (event.clientY - (rect.top + rect.height * 0.4)) / 260;
+        humanoid?.lookAt(nx, ny);
+      },
+      { passive: true },
+    );
+
+    // Initial state: open automatically on game pages (unless minimized this session), collapsed on Home
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem('mr-guide-open');
+    } catch {}
+
+    if (saved === 'true') {
+      setOpen(true, false);
+    } else if (saved === 'false') {
+      setOpen(false, false);
+    } else if (isGamePage) {
+      setOpen(true, false);
+      humanoid?.setPose('wave');
+      revertTimer = window.setTimeout(() => humanoid?.setPose('idle'), 1600);
+    } else {
+      setOpen(false, false);
+    }
+  }
+</script>

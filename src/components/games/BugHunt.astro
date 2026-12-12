@@ -44,6 +44,7 @@
         <label class="bug-field">
           <span>Task name</span>
           <input type="text" value="Fix the flaky checkout test" readonly tabindex="-1" />
+          <button class="bug-hot" type="button" data-bug="valid-title" data-decoy="true" aria-label="Task name"></button>
         </label>
 
         <label class="bug-field">
@@ -113,7 +114,8 @@
   .game-card {
     border: 1px solid var(--hairline-strong);
     border-radius: 18px;
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.6), rgba(9, 13, 22, 0.4));
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
     padding: 24px;
   }
 
@@ -168,7 +170,7 @@
   }
 
   .game-spec strong {
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
     font-weight: 600;
   }
 
@@ -176,8 +178,8 @@
     position: relative;
     margin-top: 18px;
     border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: #0d1420;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-panel);
     overflow: hidden;
     /* the content never changes, so the screen's height never changes either */
     height: auto;
@@ -194,8 +196,8 @@
     align-items: center;
     gap: 7px;
     padding: 10px 14px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.7);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-elevated);
   }
 
   .bug-dot {
@@ -235,11 +237,11 @@
     box-sizing: border-box;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-input);
     color: var(--color-ink);
     font-size: 13px;
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
   }
 
   .bug-field-trap input {
@@ -376,20 +378,20 @@
     gap: 3px;
     padding: 9px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-subtle);
     font-size: 13px;
     line-height: 1.45;
   }
 
   :global(.bh-entry.is-right) {
     border-color: rgba(16, 185, 129, 0.55);
-    background: rgba(16, 185, 129, 0.1);
+    background: var(--emerald-soft);
   }
 
   :global(.bh-entry.is-wrong) {
     border-color: rgba(245, 158, 11, 0.55);
-    background: rgba(245, 158, 11, 0.1);
+    background: var(--amber-soft);
   }
 
   :global(.bh-entry-head) {
@@ -404,11 +406,11 @@
   }
 
   :global(.bh-entry.is-right .bh-entry-head) {
-    color: var(--color-emerald);
+    color: var(--color-emerald-text);
   }
 
   :global(.bh-entry.is-wrong .bh-entry-head) {
-    color: var(--color-amber);
+    color: var(--color-amber-text);
   }
 
   :global(.bh-entry-what) {
@@ -476,6 +478,7 @@
 
     // Short names for the panel, so an entry says what was clicked.
     const NAMES: Record<string, string> = {
+      'valid-title': 'Task name',
       'impossible-date': 'Due date',
       'typo-option': 'Priority option',
       'negative-estimate': 'Estimated time',
@@ -506,6 +509,7 @@
 
     // One line per hotspot: every click explains itself, right or wrong.
     const REASONS: Record<string, string> = {
+      'valid-title': 'Not a defect: "Fix the flaky checkout test" is a perfectly normal task name.',
       'impossible-date': 'Impossible date: 31 February 2026 does not exist, and the field accepts it.',
       'typo-option': 'Misspelt option: "Hihg" can never match a valid priority.',
       'negative-estimate': 'Negative duration: an estimate of -2h 30m cannot be true.',
@@ -519,7 +523,29 @@
     let wrong = 0;
     let left = LIMIT;
     let timer = 0;
+    let finishTimer = 0;
     let running = false;
+
+    const HINTS: Record<string, string> = {
+      'impossible-date': 'Check the calendar date carefully — does that day actually exist?',
+      'typo-option': 'Inspect the selected Priority dropdown spelling letter by letter.',
+      'negative-estimate': 'Look at the Estimated time value — can duration be negative?',
+      'progress-over-100': 'Check the Progress percentage — can work exceed 100%?',
+      'duplicate-save': 'Look at the row of action buttons — something is duplicated.',
+      'wrong-total': 'Do the quick math on the seats × price line at the bottom!',
+    };
+
+    const notifyGuide = (detail: Record<string, unknown>) => {
+      window.dispatchEvent(new CustomEvent('qa-guide', { detail }));
+    };
+
+    const markComplete = () => {
+      try {
+        const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+        done.add('bug-hunt');
+        localStorage.setItem('mr-games-done', JSON.stringify(Array.from(done)));
+      } catch {}
+    };
 
     const paint = () => {
       foundEl.textContent = `${found} / ${TOTAL}`;
@@ -529,30 +555,79 @@
     const stop = () => {
       running = false;
       window.clearInterval(timer);
-      screen.dataset.running = 'false';
+      window.clearTimeout(finishTimer);
+      window.addEventListener('qa-guide-hint-request', () => {
+      if (!running) {
+        notifyGuide({
+          message: 'Press "Start the hunt" first, then ask me for a hint and I’ll spotlight an unfound defect!',
+          mood: 'scan',
+          selector: '[data-bh-start]',
+          open: true,
+        });
+        return;
+      }
+      const nextBug = spots.find((s) => s.dataset.decoy !== 'true' && s.dataset.done !== 'true');
+      if (!nextBug) return;
+      const key = nextBug.dataset.bug ?? '';
+      const host = nextBug.parentElement;
+      if (host) {
+        host.setAttribute('data-hint-target', key);
+      }
+      notifyGuide({
+        message: HINTS[key] ?? 'Look closely at the highlighted area!',
+        mood: 'scan',
+        selector: `[data-hint-target="${key}"]`,
+        open: true,
+      });
+    });
+
+    screen.dataset.running = 'false';
       startBtn.textContent = 'Start the hunt';
     };
 
     const finish = () => {
       stop();
       if (found === TOTAL) {
+        markComplete();
         resultEl.textContent = `Cleared. All six found with ${Math.ceil(left)}s left and ${wrong} wrong ${wrong === 1 ? 'click' : 'clicks'}.`;
+        notifyGuide({
+          message: `Awesome! You caught all ${TOTAL} defects with ${Math.ceil(left)}s left!`,
+          mood: 'pass',
+          pose: 'celebrate',
+          ttl: 4500,
+        });
       } else {
         resultEl.textContent = `Time. ${found} of ${TOTAL} found, ${wrong} wrong ${wrong === 1 ? 'click' : 'clicks'}. Press start to try again.`;
+        notifyGuide({
+          message: `Time's up! You caught ${found} of ${TOTAL}. Press Start and use Hint if you want me to spotlight a tricky one.`,
+          mood: 'alert',
+          pose: 'think',
+          ttl: 4500,
+        });
       }
     };
 
     const start = () => {
+      window.clearTimeout(finishTimer);
       found = 0;
       wrong = 0;
       left = LIMIT;
-      spots.forEach((s) => s.classList.remove('is-found', 'is-wrong'));
+      spots.forEach((s) => {
+        s.classList.remove('is-found', 'is-wrong');
+        delete s.dataset.done;
+      });
       clearLog();
       paint();
       running = true;
       screen.dataset.running = 'true';
-      startBtn.textContent = 'Running…';
+      startBtn.textContent = 'Stop';
       resultEl.textContent = 'Hunting. Click every defect you can see.';
+      notifyGuide({
+        message: 'Hunt started! Scan the form values, labels, buttons, and totals — hit Hint if you want me to point out a defect.',
+        mood: 'scan',
+        pose: 'scan',
+        ttl: 3600,
+      });
       window.clearInterval(timer);
       timer = window.setInterval(() => {
         left -= 0.1;
@@ -581,6 +656,12 @@
             spot.classList.add('is-wrong');
             window.setTimeout(() => spot.classList.remove('is-wrong'), 420);
             addEntry(false, NAMES[spot.dataset.bug!] ?? 'That element', REASONS[spot.dataset.bug!] ?? 'That one is fine.', `-${PENALTY}s`);
+            notifyGuide({
+              message: `Careful! ${NAMES[spot.dataset.bug!] ?? 'That field'} is valid (−${PENALTY}s). Look for impossible values or broken UI.`,
+              mood: 'alert',
+              pose: 'alert',
+              ttl: 3000,
+            });
             paint();
             return;
           }
@@ -589,7 +670,18 @@
           found += 1;
           paint();
           addEntry(true, NAMES[spot.dataset.bug!] ?? 'Defect', REASONS[spot.dataset.bug!] ?? '');
-          if (found === TOTAL) window.setTimeout(finish, 1800);
+          if (found === TOTAL) {
+            window.clearInterval(timer);
+            running = false;
+            finishTimer = window.setTimeout(finish, 900);
+          } else {
+            notifyGuide({
+              message: `Nice catch on ${NAMES[spot.dataset.bug!] ?? 'that defect'}! ${TOTAL - found} more to go.`,
+              mood: 'pass',
+              pose: 'celebrate',
+              ttl: 2200,
+            });
+          }
         }
       });
     });
@@ -615,6 +707,31 @@
       clearLog();
       paint();
       resultEl.textContent = 'Six defects are waiting. Nothing is running.';
+    });
+
+    window.addEventListener('qa-guide-hint-request', () => {
+      if (!running) {
+        notifyGuide({
+          message: 'Press "Start the hunt" first, then ask me for a hint and I’ll spotlight an unfound defect!',
+          mood: 'scan',
+          selector: '[data-bh-start]',
+          open: true,
+        });
+        return;
+      }
+      const nextBug = spots.find((s) => s.dataset.decoy !== 'true' && s.dataset.done !== 'true');
+      if (!nextBug) return;
+      const key = nextBug.dataset.bug ?? '';
+      const host = nextBug.parentElement;
+      if (host) {
+        host.setAttribute('data-hint-target', key);
+      }
+      notifyGuide({
+        message: HINTS[key] ?? 'Look closely at the highlighted area!',
+        mood: 'scan',
+        selector: `[data-hint-target="${key}"]`,
+        open: true,
+      });
     });
 
     screen.dataset.running = 'false';

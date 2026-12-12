@@ -22,9 +22,10 @@ const filters = [
       <span class="eyebrow" data-reveal>Work</span>
       <h1 data-reveal style="--reveal-delay:60ms">Projects &amp; case studies</h1>
       <p data-reveal style="--reveal-delay:120ms">
-        Four public projects. Each one exists to solve a problem I kept running into: reporting that
-        never leaves the CI log, a practice target that is too clean, a server that is running but not
-        ready, an arm that reaches the pose but not the trajectory.
+        {projects.length} public projects. Each one exists to solve a problem I kept running into:
+        reporting that never leaves the CI log, a full API client and CLI for QA Touch, a practice
+        target that is too clean, a server that is running but not ready, and an arm that reaches the
+        pose but not the trajectory.
       </p>
     </header>
 
@@ -41,7 +42,7 @@ const filters = [
       ))}
     </div>
 
-    <div class="grid-4" data-project-grid>
+    <div class="grid-4 grid-projects" data-project-grid>
       {projects.map((project, index) => (
         <div data-category={project.data.category} data-project-item>
           <ProjectCard project={project} delay={index * 80} />

@@ -29,7 +29,6 @@ const person = {
 
 <BaseLayout title="Mohamed Raslan — Software Test Automation Engineer" description={description}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <link slot="head" rel="preload" as="image" href="/assets/humanoid-alert.png" />
   <link slot="head" rel="preload" as="image" href="/assets/drone-alert.png" />
 
   <div class="container">
@@ -44,6 +43,7 @@ const person = {
 
         <div class="hero-cta" data-reveal style="--reveal-delay:180ms">
           <a class="btn btn-primary" href="/cv">View CV →</a>
+          <a class="btn btn-ghost" href="/games">Play QA Games</a>
         </div>
 
         <dl class="hero-meta" data-reveal style="--reveal-delay:240ms">
@@ -63,8 +63,15 @@ const person = {
         <div class="stage-hint">
           <span class="stage-caption" data-stage-caption data-state="idle">
             <span class="status-dot" aria-hidden="true"></span>
-            <span data-caption-text>Watching the visitor. The suite cycles on its own.</span>
+            <span data-caption-text>Watching the visitor. Click the stage to test.</span>
           </span>
+          <div class="stage-controls" role="group" aria-label="Companion stage states">
+            <button class="stage-pill" type="button" data-stage-btn="idle" aria-pressed="true">Idle</button>
+            <button class="stage-pill" type="button" data-stage-btn="scan" aria-pressed="false">Scan</button>
+            <button class="stage-pill" type="button" data-stage-btn="bug" aria-pressed="false">Catch bug</button>
+            <button class="stage-pill" type="button" data-stage-btn="pass" aria-pressed="false">Verify</button>
+            <span class="stage-click-cue">Click stage to cycle</span>
+          </div>
         </div>
       </div>
     </section>

@@ -34,6 +34,9 @@
       <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="real">Real defect</button>
     </div>
     <p class="quiz-verdict" data-fr-verdict aria-live="polite"></p>
+    <div class="quiz-next-wrap" data-fr-next-wrap hidden>
+      <button class="btn btn-primary btn-sm" type="button" data-fr-next>Next failure →</button>
+    </div>
   </div>
 
   <footer class="game-foot">
@@ -59,38 +62,9 @@
   }
 
   .game-spec strong {
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
     font-weight: 600;
   }
-
-  .quiz {
-    margin-top: 18px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 14px;
-    background: #0d1420;
-    padding: 18px;
-    min-height: 210px;
-  }
-  .quiz-case {
-    font-size: 14.5px;
-    color: var(--color-ink);
-    line-height: 1.6;
-    max-width: 78ch;
-  }
-  .quiz-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .quiz-verdict {
-    margin-top: 14px;
-    font-size: 13.5px;
-    color: var(--color-body);
-    min-height: 4.4em;
-    max-width: 78ch;
-  }
-  .quiz-verdict.is-right { color: var(--color-emerald); }
-  .quiz-verdict.is-wrong { color: var(--color-amber); }
 </style>
 
 <script>
@@ -143,6 +117,8 @@
     const caseEl = root.querySelector<HTMLElement>('[data-fr-case]')!;
     const actions = root.querySelector<HTMLElement>('[data-fr-actions]')!;
     const verdictEl = root.querySelector<HTMLElement>('[data-fr-verdict]')!;
+    const nextWrap = root.querySelector<HTMLElement>('[data-fr-next-wrap]')!;
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-fr-next]')!;
     const roundEl = root.querySelector<HTMLElement>('[data-fr-round]')!;
     const scoreEl = root.querySelector<HTMLElement>('[data-fr-score]')!;
     const resultEl = root.querySelector<HTMLElement>('[data-fr-result]')!;
@@ -152,6 +128,30 @@
     let index = 0;
     let correct = 0;
     let playing = false;
+    let waitingNext = false;
+
+    const HINTS = [
+      'Did any code change between the failure and the green rerun? Look at the timing clue.',
+      'Notice it fails identically on every single run and every browser — that points straight to product logic.',
+      'A 502 from staging that recovered on its own is an environment/infra blip, not an app bug.',
+      'It only breaks when 4 parallel workers run together — think about test isolation and shared state.',
+      'It fails deterministically under one specific locale (Arabic). Repeatable under a condition = real product bug.',
+      'The browser process itself crashed before any assertion even executed.',
+      'Leftover data from a previous test run is classic test-isolation flake.',
+      'The automated assertion passed, but the screenshot proves a real visual overlap defect!',
+    ];
+
+    const notifyGuide = (detail: Record<string, unknown>) => {
+      window.dispatchEvent(new CustomEvent('qa-guide', { detail }));
+    };
+
+    const markComplete = () => {
+      try {
+        const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+        done.add('flaky-or-real');
+        localStorage.setItem('mr-games-done', JSON.stringify(Array.from(done)));
+      } catch {}
+    };
 
     const paint = () => {
       roundEl.textContent = `${Math.min(index + 1, CASES.length)} / ${CASES.length}`;
@@ -159,16 +159,19 @@
     };
 
     const show = () => {
+      waitingNext = false;
       const item = CASES[index];
       caseEl.textContent = item.text;
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       actions.hidden = false;
+      nextWrap.hidden = true;
       paint();
     };
 
     const answer = (choice: Verdict) => {
-      if (!playing) return;
+      if (!playing || waitingNext) return;
+      waitingNext = true;
       const item = CASES[index];
       const right = choice === item.answer;
       if (right) correct += 1;
@@ -176,15 +179,54 @@
       verdictEl.textContent = `${right ? 'Correct.' : 'Not quite.'} ${item.why}`;
       actions.hidden = true;
       paint();
-      index += 1;
-      if (index >= CASES.length) {
+      if (index + 1 >= CASES.length) {
         playing = false;
+        markComplete();
         startBtn.textContent = 'Play again';
         resultEl.textContent = `${correct} of ${CASES.length} called correctly.`;
+        notifyGuide({
+          message: `Run complete! You triaged ${correct} of ${CASES.length} failures accurately.`,
+          mood: correct >= 6 ? 'pass' : 'happy',
+          pose: 'celebrate',
+          ttl: 4500,
+        });
         return;
       }
-      window.setTimeout(show, 2200);
+      notifyGuide({
+        message: right
+          ? 'Spot-on triage! Read the note, then hit Next when you’re ready.'
+          : 'Good learning moment — check the reasoning below to see what gave it away.',
+        mood: right ? 'pass' : 'alert',
+        pose: right ? 'celebrate' : 'alert',
+        ttl: 2800,
+      });
+      nextBtn.textContent = `Next failure (${index + 2} / ${CASES.length}) →`;
+      nextWrap.hidden = false;
     };
+
+    window.addEventListener('qa-guide-hint-request', () => {
+      if (!playing) {
+        notifyGuide({
+          message: 'Press Start to load the first CI failure, then ask me for a triage clue!',
+          mood: 'scan',
+          selector: '[data-fr-start]',
+          open: true,
+        });
+        return;
+      }
+      notifyGuide({
+        message: HINTS[index] ?? 'Check whether the failure is deterministic or caused by timing/environment.',
+        mood: 'scan',
+        selector: '[data-fr-case]',
+        open: true,
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!playing || !waitingNext) return;
+      index += 1;
+      show();
+    });
 
     root.querySelectorAll<HTMLButtonElement>('[data-fr-answer]').forEach((btn) => {
       btn.addEventListener('click', () => answer(btn.dataset.frAnswer as Verdict));
@@ -194,6 +236,7 @@
       index = 0;
       correct = 0;
       playing = true;
+      waitingNext = false;
       startBtn.textContent = 'Restart';
       resultEl.textContent = 'Read each failure, then call it.';
       show();
@@ -201,9 +244,11 @@
 
     resetBtn.addEventListener('click', () => {
       playing = false;
+      waitingNext = false;
       index = 0;
       correct = 0;
       actions.hidden = true;
+      nextWrap.hidden = true;
       caseEl.textContent = 'Press start to see the first failure.';
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
