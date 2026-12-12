@@ -28,10 +28,15 @@
   </p>
 
   <div class="quiz">
-    <p class="quiz-case" data-fr-case>Press start to see the first failure.</p>
+    <p class="quiz-case" data-fr-case>
+      Eight nightly CI failures are waiting. Start the round to inspect the first failure log.
+    </p>
+    <div class="quiz-start-wrap" data-fr-start-wrap>
+      <button class="btn btn-primary" type="button" data-fr-start>▶ Start Round (8 cases)</button>
+    </div>
     <div class="quiz-actions" data-fr-actions hidden>
-      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="flake">Flake</button>
-      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="real">Real defect</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="flake">Flake (test / env)</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="real">Real product defect</button>
     </div>
     <p class="quiz-verdict" data-fr-verdict aria-live="polite"></p>
     <div class="quiz-next-wrap" data-fr-next-wrap hidden>
@@ -40,11 +45,12 @@
   </div>
 
   <footer class="game-foot">
+    <p class="game-result" data-fr-result aria-live="polite">
+      Call each failure as a flake or a real defect, then check the reasoning.
+    </p>
     <div class="game-actions">
-      <button class="btn btn-primary btn-sm" type="button" data-fr-start>Start</button>
       <button class="btn btn-ghost btn-sm" type="button" data-fr-reset>Reset</button>
     </div>
-    <p class="game-result" data-fr-result aria-live="polite">Nothing is running.</p>
   </footer>
 </section>
 
@@ -115,6 +121,7 @@
   const root = document.querySelector<HTMLElement>('[data-game="flaky"]');
   if (root) {
     const caseEl = root.querySelector<HTMLElement>('[data-fr-case]')!;
+    const startWrap = root.querySelector<HTMLElement>('[data-fr-start-wrap]')!;
     const actions = root.querySelector<HTMLElement>('[data-fr-actions]')!;
     const verdictEl = root.querySelector<HTMLElement>('[data-fr-verdict]')!;
     const nextWrap = root.querySelector<HTMLElement>('[data-fr-next-wrap]')!;
@@ -164,6 +171,7 @@
       caseEl.textContent = item.text;
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
+      startWrap.hidden = true;
       actions.hidden = false;
       nextWrap.hidden = true;
       paint();
@@ -182,8 +190,9 @@
       if (index + 1 >= CASES.length) {
         playing = false;
         markComplete();
-        startBtn.textContent = 'Play again';
-        resultEl.textContent = `${correct} of ${CASES.length} called correctly.`;
+        startBtn.textContent = '▶ Play Again';
+        startWrap.hidden = false;
+        resultEl.textContent = `Finished — ${correct} of ${CASES.length} called correctly.`;
         notifyGuide({
           message: `Run complete! You triaged ${correct} of ${CASES.length} failures accurately.`,
           mood: correct >= 6 ? 'pass' : 'happy',
@@ -237,8 +246,8 @@
       correct = 0;
       playing = true;
       waitingNext = false;
-      startBtn.textContent = 'Restart';
-      resultEl.textContent = 'Read each failure, then call it.';
+      startWrap.hidden = true;
+      resultEl.textContent = 'Read each failure carefully, then call Flake or Real defect.';
       show();
     });
 
@@ -249,12 +258,13 @@
       correct = 0;
       actions.hidden = true;
       nextWrap.hidden = true;
-      caseEl.textContent = 'Press start to see the first failure.';
+      startWrap.hidden = false;
+      startBtn.textContent = '▶ Start Round (8 cases)';
+      caseEl.textContent = 'Eight nightly CI failures are waiting. Start the round to inspect the first failure log.';
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       paint();
-      resultEl.textContent = 'Nothing is running.';
-      startBtn.textContent = 'Start';
+      resultEl.textContent = 'Call each failure as a flake or a real defect, then check the reasoning.';
     });
 
     paint();

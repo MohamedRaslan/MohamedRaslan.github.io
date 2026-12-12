@@ -22,8 +22,13 @@
   </header>
 
   <div class="quiz quiz-assert">
-    <p class="quiz-case" data-as-case>Press start to see the first scenario.</p>
-    <p class="as-spec" data-as-spec>The rule for this scenario appears here.</p>
+    <p class="quiz-case" data-as-case>
+      Four test scenarios are ready. Start to inspect the first defect and pick the assertion that catches it.
+    </p>
+    <div class="quiz-start-wrap" data-as-start-wrap>
+      <button class="btn btn-primary" type="button" data-as-start>▶ Start Scenarios (4 cases)</button>
+    </div>
+    <p class="as-spec" data-as-spec hidden>The rule for this scenario appears here.</p>
     <div class="as-options" data-as-options hidden></div>
     <p class="quiz-verdict" data-as-verdict aria-live="polite"></p>
     <div class="quiz-next-wrap" data-as-next-wrap hidden>
@@ -32,11 +37,12 @@
   </div>
 
   <footer class="game-foot">
+    <p class="game-result" data-as-result aria-live="polite">
+      Choose the single assertion that fails because of the bug, not a weak one that passes anyway.
+    </p>
     <div class="game-actions">
-      <button class="btn btn-primary btn-sm" type="button" data-as-start>Start</button>
       <button class="btn btn-ghost btn-sm" type="button" data-as-reset>Reset</button>
     </div>
-    <p class="game-result" data-as-result aria-live="polite">Nothing is running.</p>
   </footer>
 </section>
 
@@ -149,6 +155,7 @@
   const root = document.querySelector<HTMLElement>('[data-game="assert"]');
   if (root) {
     const caseEl = root.querySelector<HTMLElement>('[data-as-case]')!;
+    const startWrap = root.querySelector<HTMLElement>('[data-as-start-wrap]')!;
     const specEl = root.querySelector<HTMLElement>('[data-as-spec]')!;
     const optionsEl = root.querySelector<HTMLElement>('[data-as-options]')!;
     const verdictEl = root.querySelector<HTMLElement>('[data-as-verdict]')!;
@@ -192,9 +199,11 @@
       waitingNext = false;
       const item = CASES[index];
       caseEl.textContent = item.scenario;
+      specEl.hidden = false;
       specEl.textContent = `What this must do: ${item.contract}`;
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
+      startWrap.hidden = true;
       optionsEl.hidden = false;
       optionsEl.innerHTML = '';
       nextWrap.hidden = true;
@@ -227,8 +236,9 @@
       if (index + 1 >= CASES.length) {
         playing = false;
         markComplete();
-        startBtn.textContent = 'Play again';
-        resultEl.textContent = `${correct} of ${CASES.length} assertions chosen correctly.`;
+        startBtn.textContent = '▶ Play Again';
+        startWrap.hidden = false;
+        resultEl.textContent = `Finished — ${correct} of ${CASES.length} assertions chosen correctly.`;
         notifyGuide({
           message: `All done! You nailed ${correct} of ${CASES.length} strong assertions.`,
           mood: correct >= 3 ? 'pass' : 'happy',
@@ -278,8 +288,8 @@
       correct = 0;
       playing = true;
       waitingNext = false;
-      startBtn.textContent = 'Restart';
-      resultEl.textContent = 'Read the scenario, then pick the assertion.';
+      startWrap.hidden = true;
+      resultEl.textContent = 'Read the scenario and spec, then click the assertion that catches the defect.';
       show();
     });
 
@@ -290,14 +300,18 @@
       correct = 0;
       optionsEl.hidden = true;
       optionsEl.innerHTML = '';
+      specEl.hidden = true;
       nextWrap.hidden = true;
-      caseEl.textContent = 'Press start to see the first scenario.';
+      startWrap.hidden = false;
+      startBtn.textContent = '▶ Start Scenarios (4 cases)';
+      caseEl.textContent =
+        'Four test scenarios are ready. Start to inspect the first defect and pick the assertion that catches it.';
       specEl.textContent = 'The rule for this scenario appears here.';
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       paint();
-      resultEl.textContent = 'Nothing is running.';
-      startBtn.textContent = 'Start';
+      resultEl.textContent =
+        'Choose the single assertion that fails because of the bug, not a weak one that passes anyway.';
     });
 
     paint();

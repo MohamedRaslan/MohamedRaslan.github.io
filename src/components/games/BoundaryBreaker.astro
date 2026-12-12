@@ -25,6 +25,8 @@
     <p><code>accepts: whole number, 1 to 100</code></p>
     <p class="bb-spec-rule">
       So it must reject anything below 1, above 100, fractional, or not a number at all.
+    </p>
+    <p class="bb-spec-rule bb-spec-cta">
       Pick every value that a correct field has to reject.
     </p>
   </div>
@@ -41,12 +43,14 @@
     Select every value the field must reject, then press Check. After checking, click any chip to inspect why.
   </p>
 
-  <footer class="game-foot">
+  <footer class="game-foot bb-foot">
+    <p class="game-result bb-result" data-bb-result aria-live="polite">
+      Select every invalid value above, then click Check my answer.
+    </p>
     <div class="game-actions">
       <button class="btn btn-primary btn-sm" type="button" data-bb-check>Check my answer</button>
       <button class="btn btn-ghost btn-sm" type="button" data-bb-reset>Reset</button>
     </div>
-    <p class="game-result" data-bb-result aria-live="polite">Pick the values a correct field must reject.</p>
   </footer>
 </section>
 
@@ -72,6 +76,22 @@
     line-height: 1.5;
     color: var(--color-body);
     max-width: 78ch;
+  }
+
+  .bb-spec-cta {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .bb-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .bb-result {
+    width: 100%;
+    flex: none;
   }
 
   .bb-values {
@@ -299,7 +319,7 @@
       });
       rightEl.textContent = '0';
       paint();
-      resultEl.textContent = 'Pick the values a correct field must reject.';
+      resultEl.textContent = 'Select every invalid value above, then click Check my answer.';
       noteEl.textContent = 'Select every value the field must reject, then press Check. After checking, click any chip to inspect why.';
       noteEl.className = 'bb-note';
     });

@@ -256,10 +256,10 @@
   .guide-avatar {
     position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 6px 10px 8px;
-    border-radius: 20px;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
     border: 1px solid var(--hairline-strong);
     background: var(--glass-strong);
     backdrop-filter: blur(14px);
@@ -270,8 +270,13 @@
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
+  .qa-guide[data-open="true"] .guide-avatar {
+    padding: 5px;
+    border-radius: 50%;
+  }
+
   .guide-avatar:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: rgba(56, 189, 248, 0.55);
     box-shadow: var(--shadow-card-hover);
   }
@@ -279,7 +284,7 @@
   .guide-avatar-ring {
     position: absolute;
     inset: -2px;
-    border-radius: 22px;
+    border-radius: inherit;
     border: 1px solid rgba(56, 189, 248, 0.28);
     pointer-events: none;
   }
@@ -287,8 +292,8 @@
   .guide-character {
     position: relative;
     display: block;
-    width: 78px;
-    height: 78px;
+    width: 48px;
+    height: 48px;
     transform-origin: 50% 90%;
     animation: guide-breathe 2.8s ease-in-out infinite;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -379,11 +384,10 @@
   }
 
   .guide-pill-label {
-    margin-top: 2px;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-cyan-text);
   }
@@ -398,8 +402,8 @@
       bottom: 12px;
     }
     .guide-character {
-      width: 64px;
-      height: 64px;
+      width: 44px;
+      height: 44px;
     }
   }
 </style>
@@ -540,19 +544,19 @@
           },
         ];
       }
-      if (path === '/projects') {
+      if (path.startsWith('/projects/')) {
         return [
           {
-            selector: '.filter-bar',
-            message: 'Filter projects by Test Automation, CI/CD, or Robotics & Systems.',
-            mood: 'scan',
+            selector: '.prose',
+            message: 'Read through the architecture, workflow, and stack notes for this project.',
+            mood: 'happy',
             pose: 'point-left',
           },
           {
-            selector: '[data-project-grid]',
-            message: 'Click any card to read the architecture notes and code.',
-            mood: 'happy',
-            pose: 'point-left',
+            selector: '.cv-actions',
+            message: 'Jump straight to the GitHub repository, head back to Featured Projects, or view the CV.',
+            mood: 'pass',
+            pose: 'celebrate',
           },
         ];
       }

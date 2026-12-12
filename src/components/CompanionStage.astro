@@ -15,53 +15,61 @@ const { class: className = '' } = Astro.props;
   tabindex="0"
   aria-label="QA companion stage: a humanoid assistant and a scanner drone inspecting a UI card while a test run cycles. Click to step states."
 >
+  <div class="stage-progress" aria-hidden="true">
+    <span class="stage-progress-fill" data-stage-progress></span>
+  </div>
+
   <div class="stage-inner">
     <div class="stage-grid" aria-hidden="true"></div>
+    <div class="stage-floor-glow" aria-hidden="true"></div>
+
+    <!-- Subtle drifting cyber-lab telemetry motes -->
+    <div class="stage-motes" aria-hidden="true">
+      <span class="mote mote-1"></span>
+      <span class="mote mote-2"></span>
+      <span class="mote mote-3"></span>
+      <span class="mote mote-4"></span>
+      <span class="mote mote-5"></span>
+    </div>
 
     <div class="stage-hud" aria-hidden="true">
       <span>STAGE 01 / UTASKS</span>
       <span class="state" data-state-label>IDLE</span>
     </div>
 
-    <div class="scanner-beam" data-beam aria-hidden="true">
-      <div class="scanner-cone"></div>
-      <div class="scanner-edge"></div>
-    </div>
-
     <div class="stage-bloom" data-bloom aria-hidden="true"></div>
-
-    <div class="defect-marker" aria-hidden="true">
-      <span class="defect-ring"></span>
-      <span class="defect-dot"></span>
-      <svg class="defect-check" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"></path>
-      </svg>
-    </div>
 
     <div class="card-cell card-cell-top">
       <div class="ui-card card-top" data-card-top>
+        <!-- Holographic scanline & pass sheen -->
+        <div class="card-scanline" aria-hidden="true"></div>
+        <div class="card-sheen" aria-hidden="true"></div>
+
         <div class="card-bob">
-          <div class="bar" style="width:66%"></div>
-          <div class="bar" style="width:92%"></div>
-          <div class="bar" style="width:47%"></div>
+          <div class="bar bar-1" style="width:66%"></div>
+          <div class="bar bar-2" style="width:92%"></div>
+          <div class="bar bar-3" style="width:47%"></div>
           <span class="card-pill" data-pill>UTasks // READY</span>
         </div>
-        <svg class="card-check" data-check viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
-            pathLength="1"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"></path>
-        </svg>
+
+        <div class="defect-marker" aria-hidden="true">
+          <span class="defect-pulse"></span>
+          <span class="defect-ring"></span>
+          <span class="defect-dot"></span>
+          <svg class="defect-check" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4.5 12.5 L9.5 17.5 L19.5 6.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+          <span class="verify-spark s1"></span>
+          <span class="verify-spark s2"></span>
+          <span class="verify-spark s3"></span>
+          <span class="verify-spark s4"></span>
+        </div>
       </div>
     </div>
 
@@ -75,47 +83,55 @@ const { class: className = '' } = Astro.props;
       </div>
     </div>
 
+    <!-- Layered wrappers: parallax -> continuous smooth idle float -> state acting -->
     <div class="parallax parallax-humanoid" data-depth="0.55">
-      <div class="actor actor-humanoid" data-humanoid-actor>
-        <img
-          class="layer layer-humanoid sprite-happy"
-          src="/assets/humanoid-happy.png"
-          alt="Cute chibi humanoid QA assistant"
-          width="245"
-          height="305"
-          decoding="async"
-        />
-        <img
-          class="layer layer-humanoid sprite-alt"
-          src="/assets/humanoid-alert.png"
-          alt=""
-          width="245"
-          height="305"
-          decoding="async"
-          aria-hidden="true"
-        />
+      <div class="ambient-float ambient-humanoid">
+        <div class="actor actor-humanoid" data-humanoid-actor>
+          <img
+            class="layer layer-humanoid sprite-happy"
+            src="/assets/humanoid-happy.png"
+            alt="Cute chibi humanoid QA assistant"
+            width="245"
+            height="305"
+            decoding="async"
+          />
+          <img
+            class="layer layer-humanoid sprite-alt"
+            src="/assets/humanoid-alert.png"
+            alt=""
+            width="245"
+            height="305"
+            decoding="async"
+            aria-hidden="true"
+          />
+        </div>
       </div>
     </div>
 
     <div class="parallax parallax-drone" data-depth="1">
-      <div class="actor actor-drone" data-drone-actor>
-        <img
-          class="layer layer-drone sprite-happy"
-          src="/assets/drone-happy.png"
-          alt="Cute scanner micro-drone"
-          width="205"
-          height="170"
-          decoding="async"
-        />
-        <img
-          class="layer layer-drone sprite-alt"
-          src="/assets/drone-alert.png"
-          alt=""
-          width="205"
-          height="170"
-          decoding="async"
-          aria-hidden="true"
-        />
+      <div class="ambient-float ambient-drone">
+        <div class="actor actor-drone" data-drone-actor>
+          <div class="scanner-beam" data-beam aria-hidden="true">
+            <div class="scanner-cone"></div>
+          </div>
+          <img
+            class="layer layer-drone sprite-happy"
+            src="/assets/drone-happy.png"
+            alt="Cute scanner micro-drone"
+            width="205"
+            height="170"
+            decoding="async"
+          />
+          <img
+            class="layer layer-drone sprite-alt"
+            src="/assets/drone-alert.png"
+            alt=""
+            width="205"
+            height="170"
+            decoding="async"
+            aria-hidden="true"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -134,11 +150,10 @@ const { class: className = '' } = Astro.props;
     const cardTop = stage.querySelector<HTMLElement>('[data-card-top]');
     const beam = stage.querySelector<HTMLElement>('[data-beam]');
     const stateLabel = stage.querySelector<HTMLElement>('[data-state-label]');
+    const progressFill = stage.querySelector<HTMLElement>('[data-stage-progress]');
     const caption = document.querySelector<HTMLElement>('[data-stage-caption]');
     const captionText = document.querySelector<HTMLElement>('[data-caption-text]');
     const bloom = stage.querySelector<HTMLElement>('[data-bloom]');
-    const check = stage.querySelector<SVGElement>('[data-check]');
-    const checkPath = stage.querySelector<SVGPathElement>('[data-check] path');
     const layers = Array.from(stage.querySelectorAll<HTMLElement>('.parallax'));
     const humanoidActor = stage.querySelector<HTMLElement>('[data-humanoid-actor]');
     const droneActor = stage.querySelector<HTMLElement>('[data-drone-actor]');
@@ -146,7 +161,7 @@ const { class: className = '' } = Astro.props;
     const happy = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-happy'));
     const alertSprites = Array.from(stage.querySelectorAll<HTMLElement>('.sprite-alt'));
 
-    const DURATION: Record<StageState, number> = { idle: 2600, scan: 3000, bug: 3000, pass: 2800 };
+    const DURATION: Record<StageState, number> = { idle: 2600, scan: 3200, bug: 3000, pass: 2900 };
 
     const COPY: Record<StageState, string> = {
       idle: 'Watching the visitor. The suite cycles on its own.',
@@ -165,6 +180,7 @@ const { class: className = '' } = Astro.props;
     let markerTimer = 0;
     let sweep: { stop: () => void } | null = null;
     let beamFade: { stop: () => void } | null = null;
+    let progressAnim: { stop: () => void } | null = null;
     let spriteAnims: { stop: () => void }[] = [];
     let actorAnims: { stop: () => void }[] = [];
 
@@ -175,7 +191,8 @@ const { class: className = '' } = Astro.props;
       actorAnims = [];
     };
 
-    /* Expressive full-body acting for the cel-shaded humanoid & drone */
+    /* Smooth single-target blends (no hard [0,...] resets!) layered over
+       continuous CSS ambient breathing/hovering so transitions never snap. */
     function act(state: StageState, animated: boolean) {
       stopActorAnims();
       if (!animated) {
@@ -187,25 +204,26 @@ const { class: className = '' } = Astro.props;
       if (humanoidActor) {
         if (state === 'idle') {
           actorAnims.push(
-            animate(
-              humanoidActor,
-              { y: [0, -5, 0], rotate: [-1.5, 2, -1.5], scaleY: [1, 1.022, 1] },
-              { duration: 2.6, repeat: Infinity, ease: 'easeInOut' },
-            ),
+            animate(humanoidActor, { x: 0, y: 0, rotate: 0, scale: 1 }, { duration: 0.85, ease: EASE }),
           );
         } else if (state === 'scan') {
           actorAnims.push(
             animate(
               humanoidActor,
-              { x: [0, 10, 7], y: [0, -3, -2], rotate: [0, 4.5, 3], scale: [1, 1.02, 1.01] },
-              { duration: 1.4, ease: EASE },
+              { x: 10, y: -2, rotate: 3.8, scale: 1.02 },
+              { duration: 0.95, ease: EASE },
             ),
           );
         } else if (state === 'bug') {
           actorAnims.push(
             animate(
               humanoidActor,
-              { x: [0, -4, 3, 0], y: [0, -18, -3, -9, -2], rotate: [0, -4, 3, -1.5, 0], scale: [1, 1.06, 1.02, 1.04, 1.01] },
+              {
+                x: [null, -3, 2, 0],
+                y: [null, -18, -3, -8, -2],
+                rotate: [null, -4.5, 2.5, -1.5, 0],
+                scale: [null, 1.06, 1.01, 1.03, 1.01],
+              },
               { duration: 0.95, ease: EASE },
             ),
           );
@@ -213,8 +231,13 @@ const { class: className = '' } = Astro.props;
           actorAnims.push(
             animate(
               humanoidActor,
-              { x: 0, y: [0, -14, 0, -9, 0], rotate: [0, -3.5, 2.5, -2, 0], scale: [1, 1.04, 1, 1.03, 1] },
-              { duration: 1.35, repeat: Infinity, ease: 'easeInOut' },
+              {
+                x: 0,
+                y: [null, -14, 0, -9, 0],
+                rotate: [null, -3, 2.5, -1.5, 0],
+                scale: [null, 1.045, 1, 1.03, 1],
+              },
+              { duration: 1.15, ease: EASE },
             ),
           );
         }
@@ -223,25 +246,26 @@ const { class: className = '' } = Astro.props;
       if (droneActor) {
         if (state === 'idle') {
           actorAnims.push(
-            animate(
-              droneActor,
-              { y: [0, -9, 0], rotate: [-2.5, 2.5, -2.5] },
-              { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
-            ),
+            animate(droneActor, { x: 0, y: 0, rotate: 0, scale: 1 }, { duration: 0.9, ease: EASE }),
           );
         } else if (state === 'scan') {
           actorAnims.push(
             animate(
               droneActor,
-              { x: [-8, 10, -8], y: [-4, 2, -4], rotate: [-5, 5, -5] },
-              { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
+              { x: [null, -7, 8, -4], y: [null, 4, 2, 4], rotate: [null, -3.5, 3.5, -2] },
+              { duration: 3.1, ease: 'easeInOut' },
             ),
           );
         } else if (state === 'bug') {
           actorAnims.push(
             animate(
               droneActor,
-              { y: [0, -12, -4, -8, -4], rotate: [0, 7, -5, 2, 0] },
+              {
+                x: 0,
+                y: [null, -13, -4, -7, -3],
+                rotate: [null, 7, -5, 2, 0],
+                scale: [null, 1.05, 1.01],
+              },
               { duration: 0.85, ease: EASE },
             ),
           );
@@ -249,12 +273,27 @@ const { class: className = '' } = Astro.props;
           actorAnims.push(
             animate(
               droneActor,
-              { x: 0, y: [0, -11, 0], rotate: [-2, 3, -2] },
-              { duration: 1.6, repeat: Infinity, ease: 'easeInOut' },
+              { x: 0, y: [null, -9, -2], rotate: [null, -3, 1.5, 0], scale: 1.01 },
+              { duration: 1.0, ease: EASE },
             ),
           );
         }
       }
+    }
+
+    function runProgressBar(state: StageState, animated: boolean) {
+      if (!progressFill) return;
+      progressAnim?.stop();
+      progressAnim = null;
+      if (!animated) {
+        progressFill.style.transform = 'scaleX(1)';
+        return;
+      }
+      progressAnim = animate(
+        progressFill,
+        { scaleX: [0, 1] },
+        { duration: DURATION[state] / 1000, ease: 'linear' },
+      );
     }
 
     /* ---------------------------------------------------- sprite swaps */
@@ -268,9 +307,9 @@ const { class: className = '' } = Astro.props;
       const outgoing = toAlert ? happy : alertSprites;
       const incoming = toAlert ? alertSprites : happy;
 
-      const OUT_MS = 200;
-      const GAP_MS = 40;
-      const IN_MS = 300;
+      const OUT_MS = 180;
+      const GAP_MS = 35;
+      const IN_MS = 280;
 
       outgoing.forEach((el) => {
         if (!animated) {
@@ -312,12 +351,11 @@ const { class: className = '' } = Astro.props;
       }
       animate(
         bloom,
-        { opacity: [0, peak, peak * 0.42], scale: [0.72, 1.1, 1] },
-        { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+        { opacity: [0, peak, peak * 0.42], scale: [0.76, 1.12, 1] },
+        { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
       );
     }
 
-    /* ------------------------------------------------------ defect marker */
     function setMarker(next: MarkerState) {
       stage.dataset.marker = next;
     }
@@ -338,12 +376,12 @@ const { class: className = '' } = Astro.props;
         return;
       }
 
-      beam.style.transform = 'rotate(-26deg)';
+      beam.style.transform = 'rotate(-16deg)';
       sweep = animate(
         beam,
-        { opacity: [0, 1], rotate: [-26, 26] },
+        { opacity: [0, 0.95], rotate: [-16, 16] },
         {
-          duration: 3.4,
+          duration: 2.8,
           ease: 'easeInOut',
           repeat: Infinity,
           repeatType: 'mirror',
@@ -353,7 +391,7 @@ const { class: className = '' } = Astro.props;
       window.clearTimeout(markerTimer);
       markerTimer = window.setTimeout(() => {
         if (current === 'scan') setMarker('scan');
-      }, 820);
+      }, 780);
     }
 
     function stopBeam(animated = true) {
@@ -368,7 +406,7 @@ const { class: className = '' } = Astro.props;
         beam.style.transform = 'rotate(0deg)';
         return;
       }
-      beamFade = animate(beam, { opacity: 0 }, { duration: 0.5, ease: 'easeOut' });
+      beamFade = animate(beam, { opacity: 0 }, { duration: 0.48, ease: 'easeOut' });
     }
 
     /* ----------------------------------------------------------- states */
@@ -403,42 +441,38 @@ const { class: className = '' } = Astro.props;
                 ? 'UTasks // SCANNING'
                 : 'UTasks // READY';
         if (animated && state !== 'idle') {
-          animate(pill, { opacity: [0.62, 1] }, { duration: 0.36, ease: 'easeOut' });
+          animate(pill, { opacity: [0.65, 1] }, { duration: 0.34, ease: 'easeOut' });
         }
       };
 
       act(next, animated);
+      runProgressBar(next, animated);
 
       if (next === 'bug') {
         stopBeam(animated);
         setMarker('found');
         setPill('bug');
         swapSprites(true, animated);
-        bloomPulse('245, 158, 11', 0.9, animated);
+        bloomPulse('245, 158, 11', 0.88, animated);
         if (cardTop) {
           if (animated) {
-            animate(cardTop, { x: [0, 12], y: [0, -12], rotate: [0, 3] }, { duration: 0.75, ease: EASE });
+            animate(
+              cardTop,
+              { x: 10, y: -10, rotate: 2.8 },
+              { duration: 0.72, ease: EASE },
+            );
           } else {
-            cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
+            cardTop.style.transform = 'translate3d(10px, -10px, 0) rotate(2.8deg)';
           }
         }
       } else if (next === 'pass') {
         setPill('pass');
         swapSprites(false, animated);
-        bloomPulse('16, 185, 129', 0.8, animated);
+        bloomPulse('16, 185, 129', 0.78, animated);
         setMarker('verified');
         if (cardTop) {
-          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.75, ease: EASE });
+          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.72, ease: EASE });
           else cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
-        }
-        if (check && checkPath) {
-          if (animated) {
-            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.5, ease: EASE });
-            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.6, delay: 0.12, ease: 'easeOut' });
-          } else {
-            check.style.opacity = '1';
-            checkPath.style.strokeDashoffset = '0';
-          }
         }
         stopBeam(animated);
       } else {
@@ -451,10 +485,6 @@ const { class: className = '' } = Astro.props;
         if (bloom) {
           if (animated) animate(bloom, { opacity: 0 }, { duration: 0.55, ease: 'easeOut' });
           else bloom.style.opacity = '0';
-        }
-        if (check) {
-          if (animated) animate(check, { opacity: 0 }, { duration: 0.35, ease: 'easeOut' });
-          else check.style.opacity = '0';
         }
         if (next === 'scan') {
           startBeam();
@@ -478,7 +508,6 @@ const { class: className = '' } = Astro.props;
       apply(order[(index + 1) % order.length] ?? 'idle');
     }
 
-    // Clicking the stage directly steps to the next dramatic moment while keeping auto-cycle running
     stage.addEventListener('click', () => {
       if (current === 'idle' || current === 'scan') apply('bug');
       else if (current === 'bug') apply('pass');
@@ -494,7 +523,7 @@ const { class: className = '' } = Astro.props;
       }
     });
 
-    /* Pointer parallax gaze */
+    /* Silky pointer parallax gaze */
     let gazeX = 0;
     let gazeY = 0;
     let gazeTargetX = 0;
@@ -512,8 +541,8 @@ const { class: className = '' } = Astro.props;
     }
 
     function gazeLoop() {
-      gazeX += (gazeTargetX - gazeX) * 0.09;
-      gazeY += (gazeTargetY - gazeY) * 0.09;
+      gazeX += (gazeTargetX - gazeX) * 0.08;
+      gazeY += (gazeTargetY - gazeY) * 0.08;
       paintGaze();
       if (Math.abs(gazeTargetX - gazeX) > 0.001 || Math.abs(gazeTargetY - gazeY) > 0.001) {
         gazeFrame = requestAnimationFrame(gazeLoop);
