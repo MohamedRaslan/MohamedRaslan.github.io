@@ -1,0 +1,146 @@
+---
+/**
+ * Boundary Breaker: a spec and a list of values, pick the ones that break it.
+ * Self-contained so the game can be removed by deleting this file.
+ */
+---
+
+<section class="game-card" id="boundary-breaker" data-game="boundary">
+  <header class="game-head">
+    <div>
+      <span class="eyebrow">Game 03 · Boundary Breaker</span>
+      <h2>Break the spec</h2>
+      <p class="game-lede">
+        A quantity field accepts whole numbers from 1 to 100. Select every value that a correct
+        implementation must reject, then check your answer.
+      </p>
+    </div>
+    <div class="game-score" aria-live="polite">
+      <div><span class="mono">PICKED</span><strong data-bb-picked>0</strong></div>
+      <div><span class="mono">RIGHT</span><strong data-bb-right>0</strong></div>
+    </div>
+  </header>
+
+  <div class="bb-spec">
+    <code>accepts: integer 1..100</code>
+  </div>
+
+  <div class="bb-values" data-bb-values>
+    {['0', '1', '2', '99', '100', '101', '-1', '1.5', '"10"', '1e2', '  50  ', '999999999999'].map((value) => (
+      <button class="bb-chip" type="button" data-value={value} aria-pressed="false">{value}</button>
+    ))}
+  </div>
+
+  <footer class="game-foot">
+    <div class="game-actions">
+      <button class="btn btn-primary btn-sm" type="button" data-bb-check>Check my answer</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-bb-reset>Reset</button>
+    </div>
+    <p class="game-result" data-bb-result aria-live="polite">Pick the values a correct field must reject.</p>
+  </footer>
+</section>
+
+<style>
+  .bb-spec {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.08);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--color-cyan);
+  }
+  .bb-values {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 120px;
+    align-content: flex-start;
+  }
+  .bb-chip {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .bb-chip[aria-pressed='true'] {
+    border-color: rgba(56, 189, 248, 0.7);
+    background: rgba(56, 189, 248, 0.18);
+  }
+  .bb-chip.is-right {
+    border-color: var(--color-emerald);
+    background: rgba(16, 185, 129, 0.2);
+  }
+  .bb-chip.is-missed {
+    border-color: var(--color-amber);
+    background: rgba(245, 158, 11, 0.18);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-game="boundary"]');
+  if (root) {
+    // values a correct implementation must reject for "integer 1..100"
+    const MUST_REJECT = new Set(['0', '101', '-1', '1.5', '"10"', '1e2', '999999999999']);
+    // accepted: 1, 2, 99, 100, and "  50  " (surrounding whitespace is not a value error)
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.bb-chip'));
+    const pickedEl = root.querySelector<HTMLElement>('[data-bb-picked]')!;
+    const rightEl = root.querySelector<HTMLElement>('[data-bb-right]')!;
+    const resultEl = root.querySelector<HTMLElement>('[data-bb-result]')!;
+
+    const paint = () => {
+      pickedEl.textContent = String(chips.filter((c) => c.getAttribute('aria-pressed') === 'true').length);
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (chip.classList.contains('is-right') || chip.classList.contains('is-missed')) return;
+        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        paint();
+      });
+    });
+
+    root.querySelector('[data-bb-check]')?.addEventListener('click', () => {
+      let right = 0;
+      chips.forEach((chip) => {
+        const value = chip.dataset.value!;
+        const picked = chip.getAttribute('aria-pressed') === 'true';
+        const shouldReject = MUST_REJECT.has(value);
+        chip.classList.remove('is-right', 'is-missed');
+        if (shouldReject && picked) {
+          chip.classList.add('is-right');
+          right += 1;
+        } else if (shouldReject && !picked) {
+          chip.classList.add('is-missed');
+        } else if (!shouldReject && picked) {
+          chip.classList.add('is-missed');
+        }
+      });
+      rightEl.textContent = String(right);
+      const total = MUST_REJECT.size;
+      resultEl.textContent =
+        right === total
+          ? `All ${total} rejecting values found. The four you should leave alone: 1, 2, 99, 100.`
+          : `${right} of ${total} rejecting values found. Green is right, amber is a miss or a wrong pick.`;
+    });
+
+    root.querySelector('[data-bb-reset]')?.addEventListener('click', () => {
+      chips.forEach((chip) => {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.classList.remove('is-right', 'is-missed');
+      });
+      rightEl.textContent = '0';
+      paint();
+      resultEl.textContent = 'Pick the values a correct field must reject.';
+    });
+
+    paint();
+  }
+</script>

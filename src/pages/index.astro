@@ -5,6 +5,9 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { cv } from '../data/cv';
 import BugHunt from '../components/games/BugHunt.astro';
+import FlakyOrReal from '../components/games/FlakyOrReal.astro';
+import BoundaryBreaker from '../components/games/BoundaryBreaker.astro';
+import AssertIt from '../components/games/AssertIt.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
@@ -63,12 +66,9 @@ const person = {
       <div>
         <CompanionStage />
         <div class="stage-hint">
-          <button class="btn btn-ghost btn-sm" type="button" data-simulate-bug>
-            Run the suite
-          </button>
           <span class="stage-caption" data-stage-caption data-state="idle">
             <span class="status-dot" aria-hidden="true"></span>
-            <span data-caption-text>Ready. Nothing is running.</span>
+            <span data-caption-text>Watching the visitor. The suite cycles on its own.</span>
           </span>
         </div>
       </div>
@@ -79,8 +79,13 @@ const person = {
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>
 
-    <div class="section-label" data-reveal>Games (01)</div>
-    <BugHunt />
+    <div class="section-label" data-reveal>Games (04)</div>
+    <div class="games-stack">
+      <BugHunt />
+      <FlakyOrReal />
+      <BoundaryBreaker />
+      <AssertIt />
+    </div>
 
     <div class="section-label" data-reveal>Curriculum vitae</div>
     <section class="home-cv" id="cv">

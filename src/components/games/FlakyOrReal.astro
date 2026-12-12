@@ -1,0 +1,194 @@
+---
+/**
+ * Flaky or Real?: failures arrive one at a time, the visitor calls each one.
+ * Self-contained so the game can be removed by deleting this file.
+ */
+---
+
+<section class="game-card" id="flaky-or-real" data-game="flaky">
+  <header class="game-head">
+    <div>
+      <span class="eyebrow">Game 02 · Flaky or Real?</span>
+      <h2>Call the failure</h2>
+      <p class="game-lede">
+        Eight failures from a nightly run. For each one, decide whether it is a flake or a real
+        defect, then read why. Guessing fast is not the point: the reasoning is.
+      </p>
+    </div>
+    <div class="game-score" aria-live="polite">
+      <div><span class="mono">ROUND</span><strong data-fr-round>1 / 8</strong></div>
+      <div><span class="mono">CORRECT</span><strong data-fr-score>0</strong></div>
+    </div>
+  </header>
+
+  <div class="quiz">
+    <p class="quiz-case" data-fr-case>Press start to see the first failure.</p>
+    <div class="quiz-actions" data-fr-actions hidden>
+      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="flake">Flake</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-fr-answer="real">Real defect</button>
+    </div>
+    <p class="quiz-verdict" data-fr-verdict aria-live="polite"></p>
+  </div>
+
+  <footer class="game-foot">
+    <div class="game-actions">
+      <button class="btn btn-primary btn-sm" type="button" data-fr-start>Start</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-fr-reset>Reset</button>
+    </div>
+    <p class="game-result" data-fr-result aria-live="polite">Nothing is running.</p>
+  </footer>
+</section>
+
+<style>
+  .quiz {
+    margin-top: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    background: #0d1420;
+    padding: 18px;
+    min-height: 210px;
+  }
+  .quiz-case {
+    font-size: 14.5px;
+    color: var(--color-ink);
+    line-height: 1.6;
+    max-width: 78ch;
+  }
+  .quiz-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .quiz-verdict {
+    margin-top: 14px;
+    font-size: 13.5px;
+    color: var(--color-body);
+    min-height: 3.2em;
+    max-width: 78ch;
+  }
+  .quiz-verdict.is-right { color: var(--color-emerald); }
+  .quiz-verdict.is-wrong { color: var(--color-amber); }
+</style>
+
+<script>
+  type Verdict = 'flake' | 'real';
+  const CASES: { text: string; answer: Verdict; why: string }[] = [
+    {
+      text: 'login.spec.ts failed once at 03:14 on the CI runner with "element not visible", passed on a rerun with no code change.',
+      answer: 'flake',
+      why: 'No code changed between the two runs and the failure is a timing-shaped message, so the test is racing the UI rather than proving a defect.',
+    },
+    {
+      text: 'checkout.spec.ts fails on every run, on every browser, with the same assertion: total is 0.00 after adding an item.',
+      answer: 'real',
+      why: 'Reproducible everywhere with the same assertion. That is a product defect, not timing.',
+    },
+    {
+      text: 'api.spec.ts failed with a 502 from the staging server for six minutes, then went green.',
+      answer: 'flake',
+      why: 'A 502 from the environment is infrastructure, not the product. Worth a note to whoever owns staging, but not a bug in the app.',
+    },
+    {
+      text: 'upload.spec.ts passes alone and fails whenever the suite runs in parallel with four workers.',
+      answer: 'flake',
+      why: 'Fails only under parallel load, which points at shared state in the test itself. A real defect would fail alone too.',
+    },
+    {
+      text: 'search.spec.ts fails only on the Arabic locale: results come back in English order.',
+      answer: 'real',
+      why: 'A specific, repeatable condition with a wrong output. That is a genuine localisation defect.',
+    },
+    {
+      text: 'cart.spec.ts timed out waiting for the modal, once, on a runner whose log shows the browser crashed.',
+      answer: 'flake',
+      why: 'The browser process died. The test never got to assert anything, so there is nothing to call a product bug.',
+    },
+    {
+      text: 'signup.spec.ts fails when the test user already exists from a previous run.',
+      answer: 'flake',
+      why: 'The test depends on leftover data. The setup is not isolated, so the failure is the test\u2019s fault.',
+    },
+    {
+      text: 'profile.spec.ts passes, but the screenshot shows the save button overlapping the field label on a 1280 wide screen.',
+      answer: 'real',
+      why: 'The assertion passes because nothing checks layout. The screenshot shows a real visual defect the test does not cover.',
+    },
+  ];
+
+  const root = document.querySelector<HTMLElement>('[data-game="flaky"]');
+  if (root) {
+    const caseEl = root.querySelector<HTMLElement>('[data-fr-case]')!;
+    const actions = root.querySelector<HTMLElement>('[data-fr-actions]')!;
+    const verdictEl = root.querySelector<HTMLElement>('[data-fr-verdict]')!;
+    const roundEl = root.querySelector<HTMLElement>('[data-fr-round]')!;
+    const scoreEl = root.querySelector<HTMLElement>('[data-fr-score]')!;
+    const resultEl = root.querySelector<HTMLElement>('[data-fr-result]')!;
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-fr-start]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-fr-reset]')!;
+
+    let index = 0;
+    let correct = 0;
+    let playing = false;
+
+    const paint = () => {
+      roundEl.textContent = `${Math.min(index + 1, CASES.length)} / ${CASES.length}`;
+      scoreEl.textContent = String(correct);
+    };
+
+    const show = () => {
+      const item = CASES[index];
+      caseEl.textContent = item.text;
+      verdictEl.textContent = '';
+      verdictEl.className = 'quiz-verdict';
+      actions.hidden = false;
+      paint();
+    };
+
+    const answer = (choice: Verdict) => {
+      if (!playing) return;
+      const item = CASES[index];
+      const right = choice === item.answer;
+      if (right) correct += 1;
+      verdictEl.className = `quiz-verdict ${right ? 'is-right' : 'is-wrong'}`;
+      verdictEl.textContent = `${right ? 'Correct.' : `Not quite: this one is a ${item.answer === 'real' ? 'real defect' : 'flake'}.`} ${item.why}`;
+      actions.hidden = true;
+      paint();
+      index += 1;
+      if (index >= CASES.length) {
+        playing = false;
+        startBtn.textContent = 'Play again';
+        resultEl.textContent = `${correct} of ${CASES.length} called correctly.`;
+        return;
+      }
+      window.setTimeout(show, 2200);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-fr-answer]').forEach((btn) => {
+      btn.addEventListener('click', () => answer(btn.dataset.frAnswer as Verdict));
+    });
+
+    startBtn.addEventListener('click', () => {
+      index = 0;
+      correct = 0;
+      playing = true;
+      startBtn.textContent = 'Restart';
+      resultEl.textContent = 'Read each failure, then call it.';
+      show();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      playing = false;
+      index = 0;
+      correct = 0;
+      actions.hidden = true;
+      caseEl.textContent = 'Press start to see the first failure.';
+      verdictEl.textContent = '';
+      verdictEl.className = 'quiz-verdict';
+      paint();
+      resultEl.textContent = 'Nothing is running.';
+      startBtn.textContent = 'Start';
+    });
+
+    paint();
+  }
+</script>
