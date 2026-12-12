@@ -22,35 +22,42 @@
   </header>
 
   <div class="quiz quiz-assert">
-    <p class="quiz-case" data-as-case>Press start to see the first scenario.</p>
-    <p class="as-spec" data-as-spec>The rule for this scenario appears here.</p>
+    <p class="quiz-case" data-as-case>
+      Four test scenarios are ready. Start to inspect the first defect and pick the assertion that catches it.
+    </p>
+    <div class="quiz-start-wrap" data-as-start-wrap>
+      <button class="btn btn-primary" type="button" data-as-start>▶ Start Scenarios (4 cases)</button>
+    </div>
+    <p class="as-spec" data-as-spec hidden>The rule for this scenario appears here.</p>
     <div class="as-options" data-as-options hidden></div>
     <p class="quiz-verdict" data-as-verdict aria-live="polite"></p>
+    <div class="quiz-next-wrap" data-as-next-wrap hidden>
+      <button class="btn btn-primary btn-sm" type="button" data-as-next>Next scenario →</button>
+    </div>
   </div>
 
   <footer class="game-foot">
+    <p class="game-result" data-as-result aria-live="polite">
+      Choose the single assertion that fails because of the bug, not a weak one that passes anyway.
+    </p>
     <div class="game-actions">
-      <button class="btn btn-primary btn-sm" type="button" data-as-start>Start</button>
       <button class="btn btn-ghost btn-sm" type="button" data-as-reset>Reset</button>
     </div>
-    <p class="game-result" data-as-result aria-live="polite">Nothing is running.</p>
   </footer>
 </section>
 
 <style>
   :global(.quiz-assert) {
-    /* the assert board is always this tall, so starting a round never moves the page */
-    min-height: 478px;
+    min-height: 410px;
   }
 
   .as-spec {
-    /* reserved: the rule line never moves the options when the round changes */
-    min-height: 3.4em;
+    min-height: 3em;
     margin: 14px 0 0;
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid rgba(56, 189, 248, 0.3);
-    background: rgba(56, 189, 248, 0.07);
+    background: var(--cyan-soft);
     font-size: 13px;
     line-height: 1.5;
     color: var(--color-body);
@@ -66,23 +73,26 @@
     text-align: left;
     padding: 12px 14px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-elevated);
     color: var(--color-ink);
     font-family: var(--font-mono);
     font-size: 12.5px;
+    line-height: 1.45;
+    word-break: break-word;
     cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
   }
-  :global(.as-option:hover) {
+  :global(.as-option:hover:not(:disabled)) {
     border-color: rgba(56, 189, 248, 0.55);
   }
   :global(.as-option.is-right) {
     border-color: var(--color-emerald);
-    background: rgba(16, 185, 129, 0.16);
+    background: var(--emerald-soft);
   }
   :global(.as-option.is-wrong) {
     border-color: var(--color-amber);
-    background: rgba(245, 158, 11, 0.14);
+    background: var(--amber-soft);
   }
 </style>
 
@@ -145,9 +155,12 @@
   const root = document.querySelector<HTMLElement>('[data-game="assert"]');
   if (root) {
     const caseEl = root.querySelector<HTMLElement>('[data-as-case]')!;
+    const startWrap = root.querySelector<HTMLElement>('[data-as-start-wrap]')!;
     const specEl = root.querySelector<HTMLElement>('[data-as-spec]')!;
     const optionsEl = root.querySelector<HTMLElement>('[data-as-options]')!;
     const verdictEl = root.querySelector<HTMLElement>('[data-as-verdict]')!;
+    const nextWrap = root.querySelector<HTMLElement>('[data-as-next-wrap]')!;
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-as-next]')!;
     const roundEl = root.querySelector<HTMLElement>('[data-as-round]')!;
     const scoreEl = root.querySelector<HTMLElement>('[data-as-score]')!;
     const resultEl = root.querySelector<HTMLElement>('[data-as-result]')!;
@@ -156,6 +169,26 @@
     let index = 0;
     let correct = 0;
     let playing = false;
+    let waitingNext = false;
+
+    const HINTS = [
+      'The total and URL are still fine even when Remove silently fails — assert on what Remove is supposed to change.',
+      'When a bad password is submitted, the URL stays /login either way — assert that feedback actually appears.',
+      'Checking item count or dropdown value passes even when the list is upside down — check the actual sorted order.',
+      'A 200 with an empty body still has response.ok === true — assert the exact HTTP status code required.',
+    ];
+
+    const notifyGuide = (detail: Record<string, unknown>) => {
+      window.dispatchEvent(new CustomEvent('qa-guide', { detail }));
+    };
+
+    const markComplete = () => {
+      try {
+        const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+        done.add('assert-it');
+        localStorage.setItem('mr-games-done', JSON.stringify(Array.from(done)));
+      } catch {}
+    };
 
     const paint = () => {
       roundEl.textContent = `${Math.min(index + 1, CASES.length)} / ${CASES.length}`;
@@ -163,13 +196,17 @@
     };
 
     const show = () => {
+      waitingNext = false;
       const item = CASES[index];
       caseEl.textContent = item.scenario;
-      specEl.textContent = `What this field must do: ${item.contract}`;
+      specEl.hidden = false;
+      specEl.textContent = `What this must do: ${item.contract}`;
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
+      startWrap.hidden = true;
       optionsEl.hidden = false;
       optionsEl.innerHTML = '';
+      nextWrap.hidden = true;
       item.options.forEach((option, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -182,7 +219,8 @@
     };
 
     const answer = (choice: number) => {
-      if (!playing) return;
+      if (!playing || waitingNext) return;
+      waitingNext = true;
       const item = CASES[index];
       const buttons = Array.from(optionsEl.querySelectorAll<HTMLButtonElement>('.as-option'));
       buttons.forEach((b, i) => {
@@ -195,38 +233,85 @@
       verdictEl.className = `quiz-verdict ${right ? 'is-right' : 'is-wrong'}`;
       verdictEl.textContent = `${right ? 'Correct.' : 'Not this one.'} The right one works because ${item.why} The weak pick fails because ${item.weakWhy}`;
       paint();
-      index += 1;
-      if (index >= CASES.length) {
+      if (index + 1 >= CASES.length) {
         playing = false;
-        startBtn.textContent = 'Play again';
-        resultEl.textContent = `${correct} of ${CASES.length} assertions chosen correctly.`;
+        markComplete();
+        startBtn.textContent = '▶ Play Again';
+        startWrap.hidden = false;
+        resultEl.textContent = `Finished — ${correct} of ${CASES.length} assertions chosen correctly.`;
+        notifyGuide({
+          message: `All done! You nailed ${correct} of ${CASES.length} strong assertions.`,
+          mood: correct >= 3 ? 'pass' : 'happy',
+          pose: 'celebrate',
+          ttl: 4500,
+        });
         return;
       }
-      window.setTimeout(show, 2400);
+      notifyGuide({
+        message: right
+          ? 'Strong assertion! That one fails for the exact bug we care about.'
+          : 'Sneaky weak assertion! Check why it would falsely pass, then hit Next.',
+        mood: right ? 'pass' : 'alert',
+        pose: right ? 'celebrate' : 'alert',
+        ttl: 2800,
+      });
+      nextBtn.textContent = `Next scenario (${index + 2} / ${CASES.length}) →`;
+      nextWrap.hidden = false;
     };
+
+    window.addEventListener('qa-guide-hint-request', () => {
+      if (!playing) {
+        notifyGuide({
+          message: 'Press Start to see the first scenario, then ask me for a hint anytime!',
+          mood: 'scan',
+          selector: '[data-as-start]',
+          open: true,
+        });
+        return;
+      }
+      notifyGuide({
+        message: HINTS[index] ?? 'Ask: which assertion actually FAILS when this specific bug is present?',
+        mood: 'scan',
+        selector: '[data-as-spec]',
+        open: true,
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!playing || !waitingNext) return;
+      index += 1;
+      show();
+    });
 
     startBtn.addEventListener('click', () => {
       index = 0;
       correct = 0;
       playing = true;
-      startBtn.textContent = 'Restart';
-      resultEl.textContent = 'Read the scenario, then pick the assertion.';
+      waitingNext = false;
+      startWrap.hidden = true;
+      resultEl.textContent = 'Read the scenario and spec, then click the assertion that catches the defect.';
       show();
     });
 
     root.querySelector('[data-as-reset]')?.addEventListener('click', () => {
       playing = false;
+      waitingNext = false;
       index = 0;
       correct = 0;
       optionsEl.hidden = true;
       optionsEl.innerHTML = '';
-      caseEl.textContent = 'Press start to see the first scenario.';
+      specEl.hidden = true;
+      nextWrap.hidden = true;
+      startWrap.hidden = false;
+      startBtn.textContent = '▶ Start Scenarios (4 cases)';
+      caseEl.textContent =
+        'Four test scenarios are ready. Start to inspect the first defect and pick the assertion that catches it.';
       specEl.textContent = 'The rule for this scenario appears here.';
       verdictEl.textContent = '';
       verdictEl.className = 'quiz-verdict';
       paint();
-      resultEl.textContent = 'Nothing is running.';
-      startBtn.textContent = 'Start';
+      resultEl.textContent =
+        'Choose the single assertion that fails because of the bug, not a weak one that passes anyway.';
     });
 
     paint();

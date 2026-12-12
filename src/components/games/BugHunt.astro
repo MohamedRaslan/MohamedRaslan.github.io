@@ -17,20 +17,22 @@
       <span class="eyebrow">Game 01 · Bug Hunt</span>
       <h2>Find the six defects</h2>
       <p class="game-lede">
-        A mock task screen with six real defects, every one of them visible at a glance.
-        Click every defect before the clock runs out. A wrong click costs you three seconds.
+        Click any broken field, typo, impossible value, or bad total on the mock app below to flag it.
+        Clicking starts the 45s clock automatically — wrong clicks cost 3 seconds.
       </p>
     </div>
-    <div class="game-score" aria-live="polite">
-      <div><span class="mono">FOUND</span><strong data-bh-found>0 / 6</strong></div>
-      <div><span class="mono">TIME</span><strong data-bh-time>45s</strong></div>
+    <div class="bh-head-right">
+      <div class="game-score" aria-live="polite">
+        <div><span class="mono">FOUND</span><strong data-bh-found>0 / 6</strong></div>
+        <div><span class="mono">TIME</span><strong data-bh-time>45s</strong></div>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" data-bh-start>▶ Start Hunt</button>
     </div>
   </header>
 
   <p class="game-spec">
-    <strong>What this is:</strong> a mock task screen. A defect here is something a tester would
-    file: a value that cannot be true, a control that contradicts itself, or a rule the screen
-    breaks. Everything else is fine, however odd it looks.
+    <strong>QA Inspector Mode:</strong> this is a read-only mock task screen with <strong>6 planted bugs</strong>.
+    Do not try to type into the inputs — <strong>click directly on any buggy field, button, or total</strong> to log it as a defect.
   </p>
 
   <div class="bug-screen" data-bh-screen aria-label="Mock application screen">
@@ -38,33 +40,35 @@
       <div class="bug-titlebar">
         <span class="bug-dot"></span><span class="bug-dot"></span><span class="bug-dot"></span>
         <span class="bug-appname">utasks · new task</span>
+        <span class="bug-mode-pill" data-bh-mode>CLICK ANY DEFECT TO FLAG</span>
       </div>
 
       <div class="bug-body">
         <label class="bug-field">
           <span>Task name</span>
           <input type="text" value="Fix the flaky checkout test" readonly tabindex="-1" />
+          <button class="bug-hot" type="button" data-bug="valid-title" data-decoy="true" aria-label="Task name"></button>
         </label>
 
         <label class="bug-field">
           <span>Due date</span>
-          <input type="text" value="31/02/2026" readonly tabindex="-1" />
+          <input type="text" value="31/02/2026" data-bh-val="impossible-date" readonly tabindex="-1" />
           <button class="bug-hot" type="button" data-bug="impossible-date" aria-label="Due date"></button>
         </label>
 
         <label class="bug-field">
           <span>Priority</span>
-          <select tabindex="-1">
+          <select tabindex="-1" data-bh-val="typo-option">
             <option>Low</option>
             <option>Medium</option>
-            <option selected>Hihg</option>
+            <option selected data-bh-typo-opt>Hihg</option>
           </select>
           <button class="bug-hot" type="button" data-bug="typo-option" aria-label="Priority"></button>
         </label>
 
         <label class="bug-field">
           <span>Estimated time</span>
-          <input type="text" value="-2h 30m" readonly tabindex="-1" />
+          <input type="text" value="-2h 30m" data-bh-val="negative-estimate" readonly tabindex="-1" />
           <button class="bug-hot" type="button" data-bug="negative-estimate" aria-label="Estimated time"></button>
         </label>
 
@@ -76,20 +80,20 @@
 
         <label class="bug-field">
           <span>Progress</span>
-          <input type="text" value="140%" readonly tabindex="-1" />
+          <input type="text" value="140%" data-bh-val="progress-over-100" readonly tabindex="-1" />
           <button class="bug-hot" type="button" data-bug="progress-over-100" aria-label="Progress"></button>
         </label>
 
         <div class="bug-row">
           <button class="bug-btn" type="button" tabindex="-1">Save</button>
           <button class="bug-btn bug-btn-ghost" type="button" tabindex="-1">Cancel</button>
-          <button class="bug-btn" type="button" tabindex="-1">Save</button>
+          <button class="bug-btn" type="button" tabindex="-1" data-bh-dup-save>Save</button>
           <button class="bug-hot" type="button" data-bug="duplicate-save" aria-label="Save buttons"></button>
         </div>
 
         <div class="bug-total">
           <span>2 seats x $50.00</span>
-          <strong>Total $0.00</strong>
+          <strong data-bh-total>Total $0.00</strong>
           <button class="bug-hot" type="button" data-bug="wrong-total" aria-label="Order total"></button>
         </div>
       </div>
@@ -101,11 +105,12 @@
   </ol>
 
   <footer class="game-foot">
+    <p class="game-result" data-bh-result aria-live="polite">
+      Ready — click any buggy element above (or press Start Hunt) to begin.
+    </p>
     <div class="game-actions">
-      <button class="btn btn-primary btn-sm" type="button" data-bh-start>Start the hunt</button>
       <button class="btn btn-ghost btn-sm" type="button" data-bh-reset>Reset</button>
     </div>
-    <p class="game-result" data-bh-result aria-live="polite">Six defects are waiting. Nothing is running.</p>
   </footer>
 </section>
 
@@ -113,7 +118,8 @@
   .game-card {
     border: 1px solid var(--hairline-strong);
     border-radius: 18px;
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.6), rgba(9, 13, 22, 0.4));
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
     padding: 24px;
   }
 
@@ -168,7 +174,7 @@
   }
 
   .game-spec strong {
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
     font-weight: 600;
   }
 
@@ -176,8 +182,8 @@
     position: relative;
     margin-top: 18px;
     border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    background: #0d1420;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-panel);
     overflow: hidden;
     /* the content never changes, so the screen's height never changes either */
     height: auto;
@@ -194,8 +200,8 @@
     align-items: center;
     gap: 7px;
     padding: 10px 14px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(15, 23, 42, 0.7);
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-elevated);
   }
 
   .bug-dot {
@@ -235,11 +241,11 @@
     box-sizing: border-box;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-input);
     color: var(--color-ink);
     font-size: 13px;
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
   }
 
   .bug-field-trap input {
@@ -298,7 +304,26 @@
     font-size: 16px;
   }
 
-  /* clickable hotspots sit over the defect and the decoys */
+  .bh-head-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bug-mode-pill {
+    margin-left: auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: var(--cyan-soft);
+    color: var(--color-cyan-text);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
   .bug-hot {
     position: absolute;
     inset: 0;
@@ -306,17 +331,23 @@
     padding: 0;
     margin: 0;
     background: transparent;
-    cursor: crosshair;
+    cursor: pointer;
     border-radius: 8px;
+    transition: background 0.16s ease, outline-color 0.16s ease;
   }
 
   .bug-field .bug-hot,
   .bug-total .bug-hot {
-    inset: -3px;
+    inset: -4px;
   }
 
-  .bug-hot:hover {
-    outline: 1px dashed rgba(56, 189, 248, 0.5);
+  .bug-hot:hover:not(.is-found) {
+    outline: 1.5px dashed rgba(56, 189, 248, 0.75);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .bug-hot.is-found {
+    cursor: default;
   }
 
   .bug-hot.is-found::after {
@@ -328,17 +359,33 @@
     background: rgba(16, 185, 129, 0.14);
   }
 
+  .bug-hot.is-found::before {
+    content: '✓ FIXED';
+    position: absolute;
+    top: -10px;
+    right: 4px;
+    z-index: 3;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--color-emerald);
+    color: #032217;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .bug-total strong.is-fixed {
+    color: var(--color-emerald-text);
+  }
+
   .bug-hot.is-wrong::after {
     content: '';
     position: absolute;
     inset: -3px;
     border: 2px solid var(--color-amber);
     border-radius: 8px;
-  }
-
-  .bug-screen[data-running='false'] .bug-hot {
-    pointer-events: none;
-    cursor: default;
+    background: rgba(245, 158, 11, 0.14);
   }
 
   :global(.bh-log) {
@@ -376,20 +423,20 @@
     gap: 3px;
     padding: 9px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-subtle);
     font-size: 13px;
     line-height: 1.45;
   }
 
   :global(.bh-entry.is-right) {
     border-color: rgba(16, 185, 129, 0.55);
-    background: rgba(16, 185, 129, 0.1);
+    background: var(--emerald-soft);
   }
 
   :global(.bh-entry.is-wrong) {
     border-color: rgba(245, 158, 11, 0.55);
-    background: rgba(245, 158, 11, 0.1);
+    background: var(--amber-soft);
   }
 
   :global(.bh-entry-head) {
@@ -404,11 +451,11 @@
   }
 
   :global(.bh-entry.is-right .bh-entry-head) {
-    color: var(--color-emerald);
+    color: var(--color-emerald-text);
   }
 
   :global(.bh-entry.is-wrong .bh-entry-head) {
-    color: var(--color-amber);
+    color: var(--color-amber-text);
   }
 
   :global(.bh-entry-what) {
@@ -426,25 +473,27 @@
 
   .game-foot {
     margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px 16px;
     justify-content: space-between;
   }
 
   .game-actions {
     display: flex;
+    align-items: center;
     gap: 10px;
   }
 
   .game-result {
     font-family: var(--font-mono);
     font-size: 12px;
+    line-height: 1.45;
     color: var(--color-meta);
     letter-spacing: 0.02em;
-    /* room for three lines so a longer reason never moves the page */
-    min-height: 4.2em;
     margin: 0;
     flex: 1 1 260px;
   }
@@ -473,9 +522,42 @@
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-bh-reset]')!;
     const spots = Array.from(root.querySelectorAll<HTMLButtonElement>('.bug-hot[data-bug]'));
     const log = root.querySelector<HTMLElement>('[data-bh-log]')!;
+    const dateInput = root.querySelector<HTMLInputElement>('[data-bh-val="impossible-date"]');
+    const typoOption = root.querySelector<HTMLOptionElement>('[data-bh-typo-opt]');
+    const estInput = root.querySelector<HTMLInputElement>('[data-bh-val="negative-estimate"]');
+    const progInput = root.querySelector<HTMLInputElement>('[data-bh-val="progress-over-100"]');
+    const dupSaveBtn = root.querySelector<HTMLButtonElement>('[data-bh-dup-save]');
+    const totalEl = root.querySelector<HTMLElement>('[data-bh-total]');
+
+    /** Live-patch the mock screen when a defect is caught so the UI visibly heals. */
+    const applyFix = (bugId: string) => {
+      if (bugId === 'impossible-date' && dateInput) dateInput.value = '28/02/2026';
+      else if (bugId === 'typo-option' && typoOption) typoOption.textContent = 'High';
+      else if (bugId === 'negative-estimate' && estInput) estInput.value = '2h 30m';
+      else if (bugId === 'progress-over-100' && progInput) progInput.value = '100%';
+      else if (bugId === 'duplicate-save' && dupSaveBtn) dupSaveBtn.hidden = true;
+      else if (bugId === 'wrong-total' && totalEl) {
+        totalEl.textContent = 'Total $100.00';
+        totalEl.classList.add('is-fixed');
+      }
+    };
+
+    /** Restore all 6 broken values when starting or resetting a round. */
+    const resetMockValues = () => {
+      if (dateInput) dateInput.value = '31/02/2026';
+      if (typoOption) typoOption.textContent = 'Hihg';
+      if (estInput) estInput.value = '-2h 30m';
+      if (progInput) progInput.value = '140%';
+      if (dupSaveBtn) dupSaveBtn.hidden = false;
+      if (totalEl) {
+        totalEl.textContent = 'Total $0.00';
+        totalEl.classList.remove('is-fixed');
+      }
+    };
 
     // Short names for the panel, so an entry says what was clicked.
     const NAMES: Record<string, string> = {
+      'valid-title': 'Task name',
       'impossible-date': 'Due date',
       'typo-option': 'Priority option',
       'negative-estimate': 'Estimated time',
@@ -506,6 +588,7 @@
 
     // One line per hotspot: every click explains itself, right or wrong.
     const REASONS: Record<string, string> = {
+      'valid-title': 'Not a defect: "Fix the flaky checkout test" is a perfectly normal task name.',
       'impossible-date': 'Impossible date: 31 February 2026 does not exist, and the field accepts it.',
       'typo-option': 'Misspelt option: "Hihg" can never match a valid priority.',
       'negative-estimate': 'Negative duration: an estimate of -2h 30m cannot be true.',
@@ -519,7 +602,29 @@
     let wrong = 0;
     let left = LIMIT;
     let timer = 0;
+    let finishTimer = 0;
     let running = false;
+
+    const HINTS: Record<string, string> = {
+      'impossible-date': 'Check the calendar date carefully — does that day actually exist?',
+      'typo-option': 'Inspect the selected Priority dropdown spelling letter by letter.',
+      'negative-estimate': 'Look at the Estimated time value — can duration be negative?',
+      'progress-over-100': 'Check the Progress percentage — can work exceed 100%?',
+      'duplicate-save': 'Look at the row of action buttons — something is duplicated.',
+      'wrong-total': 'Do the quick math on the seats × price line at the bottom!',
+    };
+
+    const notifyGuide = (detail: Record<string, unknown>) => {
+      window.dispatchEvent(new CustomEvent('qa-guide', { detail }));
+    };
+
+    const markComplete = () => {
+      try {
+        const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+        done.add('bug-hunt');
+        localStorage.setItem('mr-games-done', JSON.stringify(Array.from(done)));
+      } catch {}
+    };
 
     const paint = () => {
       foundEl.textContent = `${found} / ${TOTAL}`;
@@ -529,30 +634,56 @@
     const stop = () => {
       running = false;
       window.clearInterval(timer);
+      window.clearTimeout(finishTimer);
       screen.dataset.running = 'false';
-      startBtn.textContent = 'Start the hunt';
+      startBtn.hidden = false;
+      startBtn.textContent = found > 0 || left < LIMIT ? '▶ Play Again' : '▶ Start Hunt';
     };
 
     const finish = () => {
       stop();
       if (found === TOTAL) {
+        markComplete();
         resultEl.textContent = `Cleared. All six found with ${Math.ceil(left)}s left and ${wrong} wrong ${wrong === 1 ? 'click' : 'clicks'}.`;
+        notifyGuide({
+          message: `Awesome! You caught all ${TOTAL} defects with ${Math.ceil(left)}s left!`,
+          mood: 'pass',
+          pose: 'celebrate',
+          ttl: 4500,
+        });
       } else {
         resultEl.textContent = `Time. ${found} of ${TOTAL} found, ${wrong} wrong ${wrong === 1 ? 'click' : 'clicks'}. Press start to try again.`;
+        notifyGuide({
+          message: `Time's up! You caught ${found} of ${TOTAL}. Press Start and use Hint if you want me to spotlight a tricky one.`,
+          mood: 'alert',
+          pose: 'think',
+          ttl: 4500,
+        });
       }
     };
 
     const start = () => {
+      window.clearTimeout(finishTimer);
       found = 0;
       wrong = 0;
       left = LIMIT;
-      spots.forEach((s) => s.classList.remove('is-found', 'is-wrong'));
+      spots.forEach((s) => {
+        s.classList.remove('is-found', 'is-wrong');
+        delete s.dataset.done;
+      });
+      resetMockValues();
       clearLog();
       paint();
       running = true;
       screen.dataset.running = 'true';
-      startBtn.textContent = 'Running…';
-      resultEl.textContent = 'Hunting. Click every defect you can see.';
+      startBtn.hidden = true;
+      resultEl.textContent = 'Hunting — click every defect you spot on the mock screen.';
+      notifyGuide({
+        message: 'Hunt started! Scan the form values, labels, buttons, and totals — hit Hint if you want me to point out a defect.',
+        mood: 'scan',
+        pose: 'scan',
+        ttl: 3600,
+      });
       window.clearInterval(timer);
       timer = window.setInterval(() => {
         left -= 0.1;
@@ -572,7 +703,11 @@
 
     spots.forEach((spot) => {
       spot.addEventListener('click', () => {
-        if (!running || spot.dataset.done === 'true') return;
+        if (spot.dataset.done === 'true') return;
+        // Auto-start seamlessly on first click so the mock screen is always responsive!
+        if (!running) {
+          start();
+        }
         if (spot.dataset.bug && spot.dataset.bug !== '') {
           const isDecoy = spot.dataset.decoy === 'true';
           if (isDecoy) {
@@ -581,25 +716,38 @@
             spot.classList.add('is-wrong');
             window.setTimeout(() => spot.classList.remove('is-wrong'), 420);
             addEntry(false, NAMES[spot.dataset.bug!] ?? 'That element', REASONS[spot.dataset.bug!] ?? 'That one is fine.', `-${PENALTY}s`);
+            notifyGuide({
+              message: `Careful! ${NAMES[spot.dataset.bug!] ?? 'That field'} is valid (−${PENALTY}s). Look for impossible values or broken UI.`,
+              mood: 'alert',
+              pose: 'alert',
+              ttl: 3000,
+            });
             paint();
             return;
           }
           spot.dataset.done = 'true';
           spot.classList.add('is-found');
+          applyFix(spot.dataset.bug!);
           found += 1;
           paint();
           addEntry(true, NAMES[spot.dataset.bug!] ?? 'Defect', REASONS[spot.dataset.bug!] ?? '');
-          if (found === TOTAL) window.setTimeout(finish, 1800);
+          if (found === TOTAL) {
+            window.clearInterval(timer);
+            running = false;
+            finishTimer = window.setTimeout(finish, 900);
+          } else {
+            notifyGuide({
+              message: `Nice catch on ${NAMES[spot.dataset.bug!] ?? 'that defect'}! ${TOTAL - found} more to go.`,
+              mood: 'pass',
+              pose: 'celebrate',
+              ttl: 2200,
+            });
+          }
         }
       });
     });
 
     startBtn.addEventListener('click', () => {
-      if (running) {
-        stop();
-        resultEl.textContent = 'Stopped. Press start to try again.';
-        return;
-      }
       start();
     });
 
@@ -612,9 +760,36 @@
         s.classList.remove('is-found', 'is-wrong');
         delete s.dataset.done;
       });
+      resetMockValues();
       clearLog();
       paint();
-      resultEl.textContent = 'Six defects are waiting. Nothing is running.';
+      startBtn.hidden = false;
+      startBtn.textContent = '▶ Start Hunt';
+      resultEl.textContent = 'Ready — click any buggy element above (or press Start Hunt) to begin.';
+    });
+
+    window.addEventListener('qa-guide-hint-request', () => {
+      const nextBug = spots.find((s) => s.dataset.decoy !== 'true' && s.dataset.done !== 'true');
+      if (!nextBug) {
+        notifyGuide({
+          message: 'All six defects are already logged! Press Play Again or Reset for a fresh run.',
+          mood: 'pass',
+          pose: 'celebrate',
+          open: true,
+        });
+        return;
+      }
+      const key = nextBug.dataset.bug ?? '';
+      const host = nextBug.parentElement;
+      if (host) {
+        host.setAttribute('data-hint-target', key);
+      }
+      notifyGuide({
+        message: HINTS[key] ?? 'Look closely at the highlighted area!',
+        mood: 'scan',
+        selector: `[data-hint-target="${key}"]`,
+        open: true,
+      });
     });
 
     screen.dataset.running = 'false';

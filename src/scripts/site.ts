@@ -1,5 +1,3 @@
-import { animate, inView } from 'motion';
-
 const root = document.documentElement;
 
 const prefersReduced = () =>
@@ -36,47 +34,59 @@ const reduceBtn = null as HTMLButtonElement | null;
 const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
 
-menuBtn?.addEventListener('click', () => {
-  if (!drawer) return;
-  const open = drawer.dataset.open !== 'true';
+const setDrawerOpen = (open: boolean) => {
+  if (!drawer || !menuBtn) return;
   drawer.dataset.open = String(open);
   menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+};
+
+menuBtn?.addEventListener('click', () => {
+  if (!drawer) return;
+  setDrawerOpen(drawer.dataset.open !== 'true');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && drawer?.dataset.open === 'true') {
+    setDrawerOpen(false);
+    menuBtn?.focus();
+  }
+});
+
+document.addEventListener('click', (event) => {
+  if (drawer?.dataset.open !== 'true') return;
+  const target = event.target as Node | null;
+  if (!target) return;
+  if (!drawer.contains(target) && !menuBtn?.contains(target)) {
+    setDrawerOpen(false);
+  }
 });
 
 /* ---------------------------------------------------- staggered reveals */
 const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
 
-function settle(el: HTMLElement) {
-  el.style.opacity = '1';
-  el.style.transform = 'translate3d(0,0,0)';
-  el.classList.add('is-in');
-}
-
 if (revealEls.length) {
-  if (prefersReduced()) {
+  if (prefersReduced() || !('IntersectionObserver' in window)) {
     revealEls.forEach((el) => el.classList.add('is-in'));
   } else {
-    revealEls.forEach((el) => {
-      const delay = Number(el.dataset.revealDelay ?? '0') / 1000;
-      inView(
-        el,
-        () => {
-          animate(
-            el,
-            { opacity: [0, 1], y: [22, 0] },
-            { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
-          );
-          el.classList.add('is-in');
-        },
-        { amount: 0.12, margin: '0px 0px -8% 0px' },
-      );
-    });
-    // Safety net: nothing stays invisible if the observer never fires.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -4% 0px' },
+    );
+
+    revealEls.forEach((el) => observer.observe(el));
+
+    // Safety net: nothing stays hidden if an observer misses it.
     window.setTimeout(() => {
-      revealEls.forEach((el) => {
-        if (!el.classList.contains('is-in')) settle(el);
-      });
-    }, 2500);
+      revealEls.forEach((el) => el.classList.add('is-in'));
+    }, 1400);
   }
 }
 

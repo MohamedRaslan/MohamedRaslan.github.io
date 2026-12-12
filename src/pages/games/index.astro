@@ -19,8 +19,17 @@ import { games } from '../../data/games';
 
     <div class="game-gallery">
       {games.map((game, index) => (
-        <a class="gallery-card" href={`/games/${game.slug}/`} data-reveal style={`--reveal-delay:${index * 70}ms`}>
-          <span class="gallery-index">0{index + 1}</span>
+        <a
+          class="gallery-card"
+          href={`/games/${game.slug}/`}
+          data-game-card={game.slug}
+          data-reveal
+          style={`--reveal-delay:${index * 70}ms`}
+        >
+          <div class="gallery-top">
+            <span class="gallery-index">0{index + 1}</span>
+            <span class="gallery-done" data-done-badge hidden>Cleared ✓</span>
+          </div>
           <h2>{game.name}</h2>
           <p>{game.tagline}</p>
           <span class="gallery-cta">Play →</span>
@@ -28,6 +37,19 @@ import { games } from '../../data/games';
       ))}
     </div>
   </div>
+
+  <script>
+    try {
+      const done = new Set<string>(JSON.parse(localStorage.getItem('mr-games-done') ?? '[]'));
+      document.querySelectorAll<HTMLElement>('[data-game-card]').forEach((card) => {
+        const slug = card.dataset.gameCard;
+        if (slug && done.has(slug)) {
+          const badge = card.querySelector<HTMLElement>('[data-done-badge]');
+          if (badge) badge.hidden = false;
+        }
+      });
+    } catch {}
+  </script>
 </BaseLayout>
 
 <style>
@@ -38,23 +60,43 @@ import { games } from '../../data/games';
     margin-bottom: 40px;
   }
   .gallery-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     padding: 22px;
     border-radius: 16px;
     border: 1px solid var(--hairline-strong);
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.6), rgba(9, 13, 22, 0.4));
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
     text-decoration: none;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
   .gallery-card:hover {
     border-color: rgba(56, 189, 248, 0.55);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-3px);
+  }
+  .gallery-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   .gallery-index {
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.12em;
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
+  }
+  .gallery-done {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    background: var(--emerald-soft);
+    color: var(--color-emerald-text);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .gallery-card h2 {
     margin-top: 8px;
@@ -68,9 +110,10 @@ import { games } from '../../data/games';
   }
   .gallery-cta {
     display: inline-block;
-    margin-top: 14px;
+    margin-top: auto;
+    padding-top: 14px;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
   }
 </style>

@@ -17,11 +17,11 @@ export const games: GameMeta[] = [
     name: 'Bug Hunt',
     tagline: 'Six defects hidden in a mock app screen. Find them before the clock runs out.',
     teaches:
-      'Reading a screen the way a tester reads it: an impossible date, a misspelled option, a required field nobody marked, a duplicated button, a total that cannot be right.',
+      'Reading a screen the way a tester reads it: an impossible date, a misspelled priority, a negative estimate, progress above 100%, a duplicated button, and a wrong total.',
     how: [
-      'Press start, then click every defect you can see on the mock screen.',
-      'Each defect you find gets a green ring. A wrong click costs three seconds.',
-      'The run ends when all six are found or the clock reaches zero.',
+      'Click any defect directly on the mock screen (or press Start Hunt) to start the 45-second clock.',
+      'Each defect you catch gets fixed live on the screen. A wrong click costs three seconds.',
+      'The run ends when all six defects are caught or the clock reaches zero.',
     ],
   },
   {

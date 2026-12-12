@@ -25,6 +25,14 @@
 :root {
   --glass: rgba(17, 24, 39, 0.8);
   --glass-strong: rgba(10, 14, 24, 0.94);
+  --surface-card: linear-gradient(180deg, rgba(17, 24, 39, 0.72), rgba(9, 13, 22, 0.56));
+  --surface-panel: #0d1420;
+  --surface-elevated: rgba(15, 23, 42, 0.78);
+  --surface-input: rgba(15, 23, 42, 0.92);
+  --surface-subtle: rgba(15, 23, 42, 0.58);
+  --color-cyan-text: #38bdf8;
+  --color-emerald-text: #34d399;
+  --color-amber-text: #fbbf24;
   --hairline: rgba(148, 163, 184, 0.14);
   --hairline-strong: rgba(148, 163, 184, 0.26);
   --cyan-soft: rgba(56, 189, 248, 0.12);
@@ -35,6 +43,7 @@
   --ambient-cyan: rgba(56, 189, 248, 0.1);
   --ambient-violet: rgba(167, 139, 250, 0.07);
   --shadow-card: 0 18px 48px rgba(2, 6, 23, 0.55);
+  --shadow-card-hover: 0 24px 56px rgba(2, 6, 23, 0.65);
   --page-max: 1160px;
 }
 
@@ -44,18 +53,27 @@
   --color-ink: #0b1220;
   --color-body: #334155;
   --color-meta: #5b6b80;
-  --glass: rgba(255, 255, 255, 0.82);
+  --glass: rgba(255, 255, 255, 0.86);
   --glass-strong: rgba(255, 255, 255, 0.96);
-  --hairline: rgba(15, 23, 42, 0.1);
-  --hairline-strong: rgba(15, 23, 42, 0.18);
-  --cyan-soft: rgba(56, 189, 248, 0.16);
-  --violet-soft: rgba(167, 139, 250, 0.16);
+  --surface-card: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.9));
+  --surface-panel: #f8fafc;
+  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --surface-input: #ffffff;
+  --surface-subtle: rgba(241, 245, 249, 0.88);
+  --color-cyan-text: #0284c7;
+  --color-emerald-text: #047857;
+  --color-amber-text: #b45309;
+  --hairline: rgba(15, 23, 42, 0.11);
+  --hairline-strong: rgba(15, 23, 42, 0.2);
+  --cyan-soft: rgba(14, 165, 233, 0.13);
+  --violet-soft: rgba(139, 92, 246, 0.13);
   --emerald-soft: rgba(16, 185, 129, 0.14);
-  --amber-soft: rgba(245, 158, 11, 0.16);
+  --amber-soft: rgba(245, 158, 11, 0.15);
   --grid-line: rgba(15, 23, 42, 0.045);
-  --ambient-cyan: rgba(56, 189, 248, 0.18);
-  --ambient-violet: rgba(167, 139, 250, 0.12);
-  --shadow-card: 0 18px 40px rgba(15, 23, 42, 0.1);
+  --ambient-cyan: rgba(56, 189, 248, 0.16);
+  --ambient-violet: rgba(167, 139, 250, 0.11);
+  --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 20px 44px rgba(15, 23, 42, 0.13);
 }
 
 /* ------------------------------------------------------------------
@@ -172,7 +190,7 @@ img {
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
 }
 
 .section-label::after {
@@ -254,7 +272,7 @@ img {
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.3);
   background: var(--cyan-soft);
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.12em;
@@ -345,7 +363,7 @@ img {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.13em;
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
   white-space: nowrap;
 }
 
@@ -425,9 +443,17 @@ img {
 }
 
 .toggle[aria-pressed="true"] {
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
   border-color: rgba(56, 189, 248, 0.45);
   background: var(--cyan-soft);
+}
+
+:root[data-theme="light"] .toggle .icon-sun {
+  display: none;
+}
+
+:root:not([data-theme="light"]) .toggle .icon-moon {
+  display: none;
 }
 
 .toggle .switch {
@@ -502,6 +528,12 @@ img {
   background: rgba(148, 163, 184, 0.06);
   font-weight: 650;
   color: var(--color-ink);
+}
+
+.drawer-link[aria-current="page"] {
+  background: var(--cyan-soft);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--color-cyan-text);
 }
 
 .drawer-pills {
@@ -769,20 +801,20 @@ img {
   letter-spacing: 0.06em;
   background: var(--cyan-soft);
   border: 1px solid rgba(56, 189, 248, 0.4);
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
   transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .card-pill.is-bug {
   background: var(--amber-soft);
   border-color: rgba(245, 158, 11, 0.6);
-  color: #fbbf24;
+  color: var(--color-amber-text);
 }
 
 .card-pill.is-pass {
   background: var(--emerald-soft);
   border-color: rgba(16, 185, 129, 0.55);
-  color: #34d399;
+  color: var(--color-emerald-text);
 }
 
 .layer {
@@ -827,28 +859,20 @@ img {
   filter: drop-shadow(0 14px 28px rgba(245, 158, 11, 0.4));
 }
 
+/* Sprite opacity is driven smoothly by CompanionStage.astro via Motion
+   so outgoing and incoming frames never snap or double-expose. */
 .sprite-alt {
   opacity: 0;
-}
-
-.stage[data-state="bug"] .sprite-happy {
-  opacity: 0;
-}
-
-.stage[data-state="bug"] .sprite-alt {
-  opacity: 1;
 }
 
 .stage-caption {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-height: 1.6em;
-  white-space: nowrap;
-  margin-top: 14px;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--color-meta);
 }
 
@@ -924,7 +948,7 @@ img {
 .project-card:hover {
   transform: translateY(-4px);
   border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 24px 56px rgba(2, 6, 23, 0.6);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .project-card .icon {
@@ -950,7 +974,7 @@ img {
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
 }
 
 .post-card {
@@ -1044,7 +1068,7 @@ img {
 .chip[aria-pressed="true"] {
   background: var(--cyan-soft);
   border-color: rgba(56, 189, 248, 0.55);
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
 }
 
 /* ------------------------------------------------------------------
@@ -1276,7 +1300,7 @@ img {
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-cyan);
+  color: var(--color-cyan-text);
   margin-bottom: 16px;
 }
 
@@ -1703,42 +1727,44 @@ input[type="range"] {
 }
 
 /* ------------------------------------------------------------------
-   Reveal (JS adds .is-in; CSS is the fallback when motion is off)
+   Reveal — CSS-first entrance so content is NEVER trapped at opacity: 0
    ------------------------------------------------------------------ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 [data-reveal] {
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-html.js [data-reveal]:not(.is-in) {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-}
-
-[data-reveal].is-in {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
 }
 
-html[data-reduced="true"] [data-reveal],
-html[data-reduced="true"] [data-reveal]:not(.is-in) {
+html[data-reduced="true"] [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
-  transition: none !important;
+  animation: none !important;
 }
 
 /* ------------------------------------------------------------------
    Responsive
    ------------------------------------------------------------------ */
 @media (max-width: 1240px) {
-  .stage {
+  .stage,
+  .stage-column {
     --stage-scale: 0.8;
   }
 }
 
 @media (max-width: 1080px) {
-  .stage {
+  .stage,
+  .stage-column {
     --stage-scale: 0.76;
   }
   .grid-4 {
@@ -2054,6 +2080,261 @@ html[data-reduced="true"] .stage * {
   will-change: transform;
 }
 
+.actor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.actor-humanoid {
+  transform-origin: 128px 460px;
+}
+
+.actor-drone {
+  transform-origin: 326px 100px;
+}
+
+/* Continuous organic ambient hover/breathing layer beneath state acting */
+.ambient-float {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ambient-humanoid {
+  transform-origin: 128px 460px;
+  animation: stage-breathe 3.6s ease-in-out infinite;
+}
+
+.ambient-drone {
+  transform-origin: 326px 100px;
+  animation: stage-hover 3.1s ease-in-out infinite;
+}
+
+@keyframes stage-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1) rotate(0deg); }
+  50% { transform: translate3d(0, -3.5px, 0) scaleY(1.016) rotate(0.8deg); }
+}
+
+@keyframes stage-hover {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.6deg); }
+  33% { transform: translate3d(3px, -7px, 0) rotate(0.8deg); }
+  66% { transform: translate3d(-2.5px, -4px, 0) rotate(1.8deg); }
+}
+
+/* Thin live stage-cycle progress bar along the top rim */
+.stage-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: rgba(148, 163, 184, 0.12);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.stage-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.35), var(--color-cyan));
+  transition: background 0.45s ease;
+}
+
+.stage[data-state="bug"] .stage-progress-fill {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.4), var(--color-amber));
+}
+
+.stage[data-state="pass"] .stage-progress-fill {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.4), var(--color-emerald));
+}
+
+/* Color-shifting holo floor glow */
+.stage-floor-glow {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: -24px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.24), transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 5;
+  transition: background 0.8s ease;
+}
+
+.stage[data-state="bug"] .stage-floor-glow {
+  background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.28), transparent 72%);
+}
+
+.stage[data-state="pass"] .stage-floor-glow {
+  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.28), transparent 72%);
+}
+
+/* Subtle drifting cyber-lab telemetry motes */
+.stage-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  opacity: 0;
+  box-shadow: 0 0 8px currentColor;
+  animation: mote-rise 6.5s ease-in-out infinite;
+  transition: background 0.6s ease;
+}
+
+.stage[data-state="bug"] .mote {
+  background: var(--color-amber);
+}
+
+.stage[data-state="pass"] .mote {
+  background: var(--color-emerald);
+}
+
+.mote-1 { left: 16%; bottom: 18%; animation-delay: 0s; animation-duration: 6.2s; }
+.mote-2 { left: 38%; bottom: 12%; animation-delay: 1.4s; animation-duration: 7.4s; width: 3px; height: 3px; }
+.mote-3 { left: 68%; bottom: 20%; animation-delay: 2.7s; animation-duration: 5.8s; }
+.mote-4 { left: 82%; bottom: 26%; animation-delay: 0.8s; animation-duration: 6.9s; width: 3px; height: 3px; }
+.mote-5 { left: 52%; bottom: 8%; animation-delay: 3.6s; animation-duration: 7.8s; }
+
+@keyframes mote-rise {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.6); }
+  25% { opacity: 0.55; }
+  75% { opacity: 0.35; }
+  100% { opacity: 0; transform: translate3d(10px, -90px, 0) scale(1.1); }
+}
+
+/* Holographic laser scanline + illuminated bars during scan */
+.card-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.95), transparent);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85), 0 0 22px rgba(56, 189, 248, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.stage[data-state="scan"] .card-scanline {
+  opacity: 1;
+  animation: card-laser 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+@keyframes card-laser {
+  0% { transform: translateY(8px); }
+  100% { transform: translateY(88px); }
+}
+
+.stage[data-state="scan"] .card-top .bar {
+  animation: bar-read 1.45s ease-in-out infinite alternate;
+}
+
+.stage[data-state="scan"] .card-top .bar-2 { animation-delay: 0.22s; }
+.stage[data-state="scan"] .card-top .bar-3 { animation-delay: 0.44s; }
+
+@keyframes bar-read {
+  0%, 100% { background: rgba(148, 163, 184, 0.24); }
+  50% { background: rgba(56, 189, 248, 0.58); }
+}
+
+/* Diagonal emerald holographic sheen across the verified card */
+.card-sheen {
+  position: absolute;
+  inset: -10px;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(52, 211, 153, 0.24) 48%,
+    rgba(255, 255, 255, 0.16) 52%,
+    transparent 68%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.stage[data-state="pass"] .card-sheen {
+  animation: holo-sheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 1 forwards;
+}
+
+@keyframes holo-sheen {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+
+/* Expanding amber radar ping when defect is spotted */
+.defect-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-amber);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-marker="found"] .defect-pulse {
+  animation: radar-ping 1.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes radar-ping {
+  0% { opacity: 0.85; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* Verification sparkle burst around the green checkmark */
+.verify-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-marker="verified"] .verify-spark.s1 { animation: spark-1 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.stage[data-marker="verified"] .verify-spark.s2 { animation: spark-2 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards; }
+.stage[data-marker="verified"] .verify-spark.s3 { animation: spark-3 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards; }
+.stage[data-marker="verified"] .verify-spark.s4 { animation: spark-4 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards; }
+
+@keyframes spark-1 {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-18px, -16px) scale(0.2); }
+}
+@keyframes spark-2 {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(18px, -14px) scale(0.2); }
+}
+@keyframes spark-3 {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-16px, 16px) scale(0.2); }
+}
+@keyframes spark-4 {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(16px, 18px) scale(0.2); }
+}
+
 .parallax-humanoid { z-index: 25; }
 .parallax-drone { z-index: 30; }
 .role-meta {
@@ -2067,16 +2348,75 @@ html[data-reduced="true"] .stage * {
   gap: 8px;
 }
 
+.stage-column {
+  --stage-scale: 0.85;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .stage-hint {
+  width: calc(551px * var(--stage-scale));
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 4px;
+  margin-top: 12px;
+  min-height: 28px;
+}
+
+.stage-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-  /* fixed so the caption can never push the projects section down */
-  min-height: 44px;
-  height: 44px;
-  overflow: visible;
+  gap: 6px;
+}
+
+.stage-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-subtle);
+  color: var(--color-meta);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.stage-pill:hover {
+  color: var(--color-ink);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.stage-pill[aria-pressed="true"] {
+  background: var(--cyan-soft);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: var(--color-cyan-text);
+}
+
+.stage-pill[data-stage-btn="bug"][aria-pressed="true"] {
+  background: var(--amber-soft);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--color-amber-text);
+}
+
+.stage-pill[data-stage-btn="pass"][aria-pressed="true"] {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--color-emerald-text);
+}
+
+.stage-click-cue {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--color-meta);
+  opacity: 0.8;
 }
 
 .hint-text {
@@ -2088,30 +2428,27 @@ html[data-reduced="true"] .stage * {
 
 
 /* ------------------------------------------------------------------
-   Choreography v2 — scanner, bloom, check, driven from the stage script
+   Choreography v2 — clean cyan volumetric drone light, anchored to drone
    ------------------------------------------------------------------ */
 .scanner-beam {
   position: absolute;
-  top: 130px;
-  left: 214px;
-  width: 226px;
-  height: 250px;
+  top: 136px;
+  left: 222px;
+  width: 210px;
+  height: 210px;
   transform-origin: 50% 0%;
-  /* a shaft of light: bright at the emitter, gone at the far edge */
   background: linear-gradient(
     to bottom,
-    rgba(240, 249, 255, 0.95) 0%,
-    rgba(186, 230, 253, 0.6) 26%,
-    rgba(125, 211, 252, 0.3) 58%,
-    rgba(125, 211, 252, 0.08) 82%,
-    transparent 97%
+    rgba(56, 189, 248, 0.44) 0%,
+    rgba(56, 189, 248, 0.24) 36%,
+    rgba(56, 189, 248, 0.08) 72%,
+    transparent 98%
   );
-  clip-path: polygon(50% 0%, 96% 100%, 4% 100%);
-  filter: blur(6px);
-  mix-blend-mode: screen;
+  clip-path: polygon(50% 0%, 92% 100%, 8% 100%);
+  filter: blur(5px);
   pointer-events: none;
-  /* above the cards: the light washes over them as it passes */
-  z-index: 42;
+  /* sits right underneath the drone lens (z-index 30), never washes out card text */
+  z-index: 28;
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -2120,78 +2457,85 @@ html[data-reduced="true"] .stage * {
   content: '';
   position: absolute;
   left: 50%;
-  top: -16px;
-  width: 76px;
-  height: 76px;
-  margin-left: -38px;
+  top: -8px;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.98),
-    rgba(224, 242, 254, 0.6) 38%,
-    rgba(125, 211, 252, 0.2) 60%,
-    transparent 74%
+    rgba(186, 230, 253, 0.85),
+    rgba(56, 189, 248, 0.35) 55%,
+    transparent 76%
   );
   filter: blur(3px);
-  mix-blend-mode: screen;
 }
 
 .scanner-cone {
   position: absolute;
   inset: 0;
-  /* the hot core of the shaft */
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(224, 242, 254, 0.55) 30%,
-    rgba(186, 230, 253, 0.16) 66%,
-    transparent 92%
+    rgba(125, 211, 252, 0.38) 0%,
+    rgba(56, 189, 248, 0.16) 44%,
+    transparent 88%
   );
-  clip-path: polygon(50% 0%, 68% 100%, 32% 100%);
-  filter: blur(5px);
-  mix-blend-mode: screen;
+  clip-path: polygon(50% 0%, 66% 100%, 34% 100%);
+  filter: blur(4px);
 }
 
-.scanner-edge {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 2px;
-  height: 100%;
-  margin-left: -1px;
-  transform: rotate(29deg);
-  transform-origin: top center;
+:root[data-theme="light"] .scanner-beam {
   background: linear-gradient(
     to bottom,
-    rgba(240, 249, 255, 0.98),
-    rgba(186, 230, 253, 0.55) 42%,
-    rgba(125, 211, 252, 0.18) 72%,
-    transparent 96%
+    rgba(2, 132, 199, 0.34) 0%,
+    rgba(14, 165, 233, 0.18) 38%,
+    rgba(56, 189, 248, 0.06) 74%,
+    transparent 98%
   );
-  filter: blur(0.6px);
-  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .scanner-beam::before {
+  background: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0.55),
+    rgba(56, 189, 248, 0.22) 55%,
+    transparent 76%
+  );
+}
+
+:root[data-theme="light"] .scanner-cone {
+  background: linear-gradient(
+    to bottom,
+    rgba(2, 132, 199, 0.28) 0%,
+    rgba(14, 165, 233, 0.12) 45%,
+    transparent 90%
+  );
+}
+
+:root[data-theme="light"] .stage-bloom {
+  mix-blend-mode: normal;
+  opacity: 0;
 }
 
 /* ------------------------------------------------------------------
-   Defect marker: what the drone's sweep turns up on the card.
-   Absolutely positioned, opacity and colour only, so the stage box
-   and the page never move for it.
+   Defect marker: lives inside .card-top so it moves with the card
+   and cleanly morphs into the verified emerald checkmark.
    ------------------------------------------------------------------ */
 .defect-marker {
   position: absolute;
-  left: 330px;
-  top: 196px;
-  width: 30px;
-  height: 30px;
-  z-index: 16;
+  right: 10px;
+  top: 10px;
+  width: 24px;
+  height: 24px;
+  z-index: 4;
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.86);
+  transform: scale(0.82);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.6s ease;
-  color: #fbbf24;
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease;
+  color: var(--color-amber);
   will-change: opacity, transform;
 }
 
@@ -2223,16 +2567,16 @@ html[data-reduced="true"] .stage * {
 }
 
 .defect-dot {
-  inset: 10px;
+  inset: 7px;
   background: currentColor;
-  box-shadow: 0 0 12px currentColor;
+  box-shadow: 0 0 10px currentColor;
   opacity: 1;
 }
 
 .defect-check {
   position: absolute;
-  inset: 6px;
-  color: #34d399;
+  inset: 4px;
+  color: var(--color-emerald-text);
   opacity: 0;
   transform: scale(0.7);
   transition:
@@ -2422,10 +2766,11 @@ html[data-reduced="true"] .stage * {
     letter-spacing: 0.02em;
   }
   .scanner-beam {
-    left: 140px;
-    top: 108px;
-    width: 168px;
-    height: 180px;
+    left: 152px;
+    top: 112px;
+    width: 160px;
+    height: 160px;
+    z-index: 28;
   }
   .stage-bloom {
     left: 60px;
@@ -2501,7 +2846,8 @@ body {
 .game-card {
   border: 1px solid var(--hairline-strong);
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(17, 24, 39, 0.6), rgba(9, 13, 22, 0.4));
+  background: var(--surface-card);
+  box-shadow: var(--shadow-card);
   padding: 24px;
 }
 
@@ -2544,71 +2890,80 @@ body {
 }
 
 .game-foot {
-  margin-top: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  gap: 12px 16px;
   justify-content: space-between;
 }
 
 .game-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
 }
 
 .game-result {
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.45;
   color: var(--color-meta);
   letter-spacing: 0.02em;
-  min-height: 2.8em;
   margin: 0;
-  flex: 1 1 260px;
+  flex: 1 1 240px;
 }
 
 .quiz {
   margin-top: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid var(--hairline-strong);
   border-radius: 14px;
-  background: #0d1420;
-  padding: 18px;
-  /* fixed regions inside: a longer question, rule or verdict never moves the page */
-  min-height: 320px;
+  background: var(--surface-panel);
+  padding: 20px;
+  min-height: 260px;
   overflow: visible;
 }
 
 .quiz-case {
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--color-ink);
   line-height: 1.6;
   max-width: 78ch;
-  height: 6.4em;
-  overflow: hidden;
+  min-height: 3.4em;
 }
 
 .quiz-verdict {
   margin-top: 14px;
   font-size: 13.5px;
+  line-height: 1.55;
   color: var(--color-body);
-  height: 5.4em;
-  overflow: hidden;
+  min-height: 3.6em;
   max-width: 78ch;
 }
 
-.quiz-verdict.is-right { color: var(--color-emerald); }
-.quiz-verdict.is-wrong { color: var(--color-amber); }
+.quiz-verdict.is-right { color: var(--color-emerald-text); }
+.quiz-verdict.is-wrong { color: var(--color-amber-text); }
 
 .quiz-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
 }
 
+.quiz-start-wrap {
+  margin-top: 18px;
+}
+
+.quiz-next-wrap {
+  margin-top: 16px;
+}
+
 .as-options {
-  /* reserved whether or not the round is running, so starting never moves the page */
-  height: 168px;
-  overflow: hidden;
+  min-height: 160px;
 }
 
 .as-options[hidden] {

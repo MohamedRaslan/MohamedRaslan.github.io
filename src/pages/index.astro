@@ -44,6 +44,7 @@ const person = {
 
         <div class="hero-cta" data-reveal style="--reveal-delay:180ms">
           <a class="btn btn-primary" href="/cv">View CV →</a>
+          <a class="btn btn-ghost" href="/games">Play QA Games</a>
         </div>
 
         <dl class="hero-meta" data-reveal style="--reveal-delay:240ms">
@@ -58,7 +59,7 @@ const person = {
         </dl>
       </div>
 
-      <div>
+      <div class="stage-column">
         <CompanionStage />
         <div class="stage-hint">
           <span class="stage-caption" data-stage-caption data-state="idle">
@@ -69,7 +70,7 @@ const person = {
       </div>
     </section>
 
-    <div class="section-label">Featured projects ({String(projects.length).padStart(2, '0')})</div>
+    <div class="section-label" id="projects">Featured projects ({String(projects.length).padStart(2, '0')})</div>
     <div class="grid-4 grid-projects">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>

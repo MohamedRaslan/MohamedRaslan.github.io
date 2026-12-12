@@ -1,0 +1,831 @@
+---
+---
+
+<aside
+  class="qa-guide no-print"
+  id="qa-guide"
+  data-open="false"
+  data-mood="happy"
+  data-pose="idle"
+  aria-label="Interactive QA Guide"
+>
+  <div class="guide-bubble" data-guide-bubble hidden>
+    <div class="guide-bubble-head">
+      <span class="guide-id">
+        <span class="guide-dot" data-guide-dot aria-hidden="true"></span>
+        R-01 · QA GUIDE
+      </span>
+      <button
+        class="guide-close"
+        type="button"
+        data-guide-collapse
+        aria-label="Minimize QA guide"
+        title="Minimize"
+      >
+        −
+      </button>
+    </div>
+
+    <p class="guide-msg" data-guide-msg aria-live="polite">
+      Hi! I'm R-01. I can highlight key spots on this page or coach you through the QA games.
+    </p>
+
+    <div class="guide-actions" data-guide-actions>
+      <button class="guide-btn" type="button" data-guide-back hidden>← Back</button>
+      <button class="guide-btn guide-btn-primary" type="button" data-guide-tour>Full tour</button>
+      <button class="guide-btn" type="button" data-guide-stop hidden>End</button>
+      <button class="guide-btn" type="button" data-guide-hint hidden>Hint</button>
+      <button class="guide-btn" type="button" data-guide-cheer>Act</button>
+    </div>
+  </div>
+
+  <button
+    class="guide-avatar"
+    type="button"
+    data-guide-toggle
+    aria-expanded="false"
+    aria-label="Open interactive QA guide"
+    title="Talk to R-01 QA Guide"
+  >
+    <span class="guide-avatar-ring" aria-hidden="true"></span>
+    <span class="guide-character" data-guide-actor>
+      <img
+        class="guide-sprite guide-sprite-happy"
+        src="/assets/humanoid-happy.png"
+        alt="R-01 QA guide humanoid"
+        width="82"
+        height="82"
+        decoding="async"
+      />
+      <img
+        class="guide-sprite guide-sprite-alert"
+        src="/assets/humanoid-alert.png"
+        alt=""
+        width="82"
+        height="82"
+        decoding="async"
+        aria-hidden="true"
+      />
+    </span>
+    <span class="guide-pill-label" data-guide-pill>Guide</span>
+  </button>
+</aside>
+
+<style is:global>
+  /* Spotlight ring applied to any page element the guide highlights */
+  .qa-spotlight {
+    outline: 2px solid var(--color-cyan) !important;
+    outline-offset: 5px;
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.2), 0 0 28px rgba(56, 189, 248, 0.35) !important;
+    border-radius: 12px;
+    animation: qa-spotlight-pulse 1.6s ease-in-out infinite;
+  }
+
+  .qa-spotlight[data-spotlight-tone="alert"] {
+    outline-color: var(--color-amber) !important;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22), 0 0 28px rgba(245, 158, 11, 0.38) !important;
+  }
+
+  .qa-spotlight[data-spotlight-tone="pass"] {
+    outline-color: var(--color-emerald) !important;
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22), 0 0 28px rgba(16, 185, 129, 0.38) !important;
+  }
+
+  @keyframes qa-spotlight-pulse {
+    0%, 100% {
+      outline-offset: 4px;
+    }
+    50% {
+      outline-offset: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qa-spotlight {
+      animation: none;
+    }
+  }
+</style>
+
+<style>
+  .qa-guide {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .guide-bubble,
+  .guide-avatar {
+    pointer-events: auto;
+  }
+
+  .guide-bubble {
+    width: min(310px, calc(100vw - 32px));
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-card);
+    color: var(--color-body);
+    transform-origin: bottom right;
+    animation: guide-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes guide-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .guide-bubble-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .guide-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--color-cyan-text);
+  }
+
+  .guide-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    box-shadow: 0 0 8px currentColor;
+    color: var(--color-cyan);
+  }
+
+  .guide-dot[data-mood="alert"] {
+    background: var(--color-amber);
+    color: var(--color-amber);
+  }
+
+  .guide-dot[data-mood="pass"] {
+    background: var(--color-emerald);
+    color: var(--color-emerald);
+  }
+
+  .guide-close {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    color: var(--color-meta);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+
+  .guide-close:hover {
+    color: var(--color-ink);
+    border-color: var(--hairline-strong);
+    background: var(--cyan-soft);
+  }
+
+  .guide-msg {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .guide-btn {
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-subtle);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+
+  .guide-btn:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: var(--cyan-soft);
+    transform: translateY(-1px);
+  }
+
+  .guide-btn-primary {
+    background: var(--color-cyan);
+    border-color: transparent;
+    color: #06121f;
+    font-weight: 700;
+  }
+
+  .guide-btn-primary:hover {
+    background: #7dd3fc;
+    color: #06121f;
+  }
+
+  .guide-avatar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--glass-strong);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    overflow: visible;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .qa-guide[data-open="true"] .guide-avatar {
+    padding: 5px;
+    border-radius: 50%;
+  }
+
+  .guide-avatar:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .guide-avatar-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    pointer-events: none;
+  }
+
+  .guide-character {
+    position: relative;
+    display: block;
+    width: 48px;
+    height: 48px;
+    transform-origin: 50% 90%;
+    animation: guide-breathe 2.8s ease-in-out infinite;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .guide-sprite {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgba(2, 6, 23, 0.36));
+    transition: opacity 0.25s ease, filter 0.3s ease;
+  }
+
+  .guide-sprite-alert {
+    opacity: 0;
+  }
+
+  .qa-guide[data-mood="alert"] .guide-sprite-happy {
+    opacity: 0;
+  }
+
+  .qa-guide[data-mood="alert"] .guide-sprite-alert {
+    opacity: 1;
+    filter: drop-shadow(0 8px 18px rgba(245, 158, 11, 0.5));
+  }
+
+  .qa-guide[data-mood="pass"] .guide-sprite-happy {
+    filter: drop-shadow(0 8px 18px rgba(16, 185, 129, 0.55));
+  }
+
+  .qa-guide[data-mood="scan"] .guide-sprite-happy {
+    filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.55));
+  }
+
+  /* Expressive acting animations driven purely by CSS keyframes */
+  @keyframes guide-breathe {
+    0%, 100% { transform: translateY(0) scaleY(1) rotate(0deg); }
+    50% { transform: translateY(-4px) scaleY(1.02) rotate(1.5deg); }
+  }
+
+  @keyframes guide-wave {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    25% { transform: translateY(-6px) rotate(-7deg) scale(1.05); }
+    50% { transform: translateY(-3px) rotate(6deg) scale(1.05); }
+    75% { transform: translateY(-6px) rotate(-5deg) scale(1.05); }
+  }
+
+  @keyframes guide-alert {
+    0% { transform: translateY(0) scale(1) rotate(0deg); }
+    22% { transform: translateY(-16px) scale(1.1) rotate(-6deg); }
+    48% { transform: translateY(-4px) scale(1.03) rotate(5deg); }
+    72% { transform: translateY(-9px) scale(1.06) rotate(-3deg); }
+    100% { transform: translateY(0) scale(1.02) rotate(0deg); }
+  }
+
+  @keyframes guide-celebrate {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    25% { transform: translateY(-14px) rotate(-6deg) scale(1.08); }
+    50% { transform: translateY(-2px) rotate(5deg) scale(1.02); }
+    75% { transform: translateY(-10px) rotate(-4deg) scale(1.06); }
+  }
+
+  @keyframes guide-point {
+    0%, 100% { transform: translate(-4px, -2px) rotate(-8deg) scale(1.04); }
+    50% { transform: translate(-8px, -5px) rotate(-11deg) scale(1.06); }
+  }
+
+  .qa-guide[data-pose="wave"] .guide-character {
+    animation: guide-wave 0.9s ease-in-out infinite;
+  }
+
+  .qa-guide[data-pose="alert"] .guide-character {
+    animation: guide-alert 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+  }
+
+  .qa-guide[data-pose="celebrate"] .guide-character {
+    animation: guide-celebrate 0.95s ease-in-out infinite;
+  }
+
+  .qa-guide[data-pose="scan"] .guide-character,
+  .qa-guide[data-pose="point-left"] .guide-character,
+  .qa-guide[data-pose="point-up"] .guide-character,
+  .qa-guide[data-pose="think"] .guide-character {
+    animation: guide-point 1.4s ease-in-out infinite;
+  }
+
+  .guide-pill-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-cyan-text);
+  }
+
+  .qa-guide[data-open="true"] .guide-pill-label {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .qa-guide {
+      right: 12px;
+      bottom: 12px;
+    }
+    .guide-character {
+      width: 44px;
+      height: 44px;
+    }
+  }
+</style>
+
+<script>
+  type GuideMood = 'happy' | 'scan' | 'alert' | 'pass';
+  type GuidePose = 'idle' | 'wave' | 'scan' | 'point-left' | 'point-up' | 'alert' | 'celebrate' | 'think';
+
+  interface GuideEventDetail {
+    message?: string;
+    mood?: GuideMood;
+    pose?: GuidePose;
+    selector?: string;
+    tone?: 'cyan' | 'pass' | 'alert';
+    open?: boolean;
+    ttl?: number;
+  }
+
+  interface TourStep {
+    path: string;
+    selector: string;
+    fallbackSelector?: string;
+    message: string;
+    mood?: GuideMood;
+    pose?: GuidePose;
+  }
+
+  const FULL_TOUR: TourStep[] = [
+    {
+      path: '/',
+      selector: '.nav-desktop',
+      fallbackSelector: '.header-bar',
+      message:
+        'Step 1/11 · Navigation: Use this top bar anytime to jump between Home, Mohamed’s CV, and the QA Games.',
+      mood: 'scan',
+      pose: 'point-up',
+    },
+    {
+      path: '/',
+      selector: '.header-actions',
+      fallbackSelector: '.header-bar',
+      message:
+        'Step 2/11 · Contact & Theme: Quick links to GitHub & LinkedIn, a direct "Get in Touch" email button, and the Dark/Light switch.',
+      mood: 'happy',
+      pose: 'point-up',
+    },
+    {
+      path: '/',
+      selector: '.hero-copy',
+      message:
+        'Step 3/11 · About Mohamed: Software Test Automation Engineer & Testing Team Lead with a Mechatronics & Robotics background.',
+      mood: 'happy',
+      pose: 'wave',
+    },
+    {
+      path: '/',
+      selector: '#companion-stage',
+      message:
+        'Step 4/11 · Live QA Stage: Our scanner drone and humanoid cycle automatically through scanning, catching a bug, and verifying the fix. Click the stage to step states!',
+      mood: 'scan',
+      pose: 'point-left',
+    },
+    {
+      path: '/',
+      selector: '.grid-projects',
+      fallbackSelector: '#projects',
+      message:
+        'Step 5/11 · Featured Projects: Five public automation, CLI, CI/CD, and robotics projects—click any card to read the full case study & open GitHub.',
+      mood: 'pass',
+      pose: 'point-left',
+    },
+    {
+      path: '/cv',
+      selector: '.cv-contact-icons',
+      fallbackSelector: '.page-head',
+      message:
+        'Step 6/11 · CV & Contact: Welcome to Mohamed’s CV! Email him directly or open his LinkedIn and GitHub profiles right here.',
+      mood: 'happy',
+      pose: 'wave',
+    },
+    {
+      path: '/cv',
+      selector: '[data-print]',
+      message:
+        'Step 7/11 · Save as PDF: Need a resume copy? This button formats the entire CV into a clean, print-ready A4 PDF.',
+      mood: 'scan',
+      pose: 'point-left',
+    },
+    {
+      path: '/cv',
+      selector: '.timeline',
+      message:
+        'Step 8/11 · Experience Timeline: Leading web & desktop testing teams, building automation frameworks, and owning CI/CD pipelines.',
+      mood: 'happy',
+      pose: 'point-left',
+    },
+    {
+      path: '/cv',
+      selector: '.cert-list',
+      message:
+        'Step 9/11 · ISTQB Certifications: Certified Tester Foundation (CTFL), Agile Tester (CTFL-AT), and Mobile Application Testing (CTFL-MAT).',
+      mood: 'pass',
+      pose: 'celebrate',
+    },
+    {
+      path: '/games',
+      selector: '.game-gallery',
+      message:
+        'Step 10/11 · Interactive QA Games: Try Bug Hunt, Flaky or Real?, Boundary Breaker, and Assert It—clear each game to unlock its green badge!',
+      mood: 'scan',
+      pose: 'point-left',
+    },
+    {
+      path: '/games',
+      selector: '.site-footer',
+      message:
+        'Step 11/11 · Stay in Touch: Use the footer links anytime to reach Mohamed via GitHub, LinkedIn, or Email—and open any game to use my live Hint button!',
+      mood: 'pass',
+      pose: 'celebrate',
+    },
+  ];
+
+  const TOUR_STORAGE_KEY = 'mr-full-tour-step';
+
+  const root = document.getElementById('qa-guide');
+  if (root) {
+    const bubble = root.querySelector<HTMLElement>('[data-guide-bubble]')!;
+    const msgEl = root.querySelector<HTMLElement>('[data-guide-msg]')!;
+    const dotEl = root.querySelector<HTMLElement>('[data-guide-dot]')!;
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-guide-toggle]')!;
+    const collapseBtn = root.querySelector<HTMLButtonElement>('[data-guide-collapse]')!;
+    const backBtn = root.querySelector<HTMLButtonElement>('[data-guide-back]')!;
+    const tourBtn = root.querySelector<HTMLButtonElement>('[data-guide-tour]')!;
+    const stopBtn = root.querySelector<HTMLButtonElement>('[data-guide-stop]')!;
+    const hintBtn = root.querySelector<HTMLButtonElement>('[data-guide-hint]')!;
+    const cheerBtn = root.querySelector<HTMLButtonElement>('[data-guide-cheer]')!;
+
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const isGamePage = path.startsWith('/games/') && path !== '/games';
+    const isGamesGallery = path === '/games';
+
+    let activeHighlight: HTMLElement | null = null;
+    let revertTimer = 0;
+    let tourIndex = -1;
+    let actCycle = 0;
+
+    const saveTourStep = (step: number | null) => {
+      try {
+        if (step === null) sessionStorage.removeItem(TOUR_STORAGE_KEY);
+        else sessionStorage.setItem(TOUR_STORAGE_KEY, String(step));
+      } catch {}
+    };
+
+    const readTourStep = (): number | null => {
+      try {
+        const raw = sessionStorage.getItem(TOUR_STORAGE_KEY);
+        if (raw === null) return null;
+        const n = Number.parseInt(raw, 10);
+        return Number.isInteger(n) && n >= 0 && n < FULL_TOUR.length ? n : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const setMoodPose = (mood: GuideMood, pose: GuidePose) => {
+      root.dataset.mood = mood;
+      root.dataset.pose = pose;
+      dotEl.dataset.mood = mood;
+    };
+
+    const clearHighlight = () => {
+      if (activeHighlight) {
+        activeHighlight.classList.remove('qa-spotlight');
+        delete activeHighlight.dataset.spotlightTone;
+        activeHighlight = null;
+      }
+    };
+
+    const pickVisibleTarget = (selector: string, fallback?: string): HTMLElement | null => {
+      const primary = document.querySelector<HTMLElement>(selector);
+      if (primary) {
+        const r = primary.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return primary;
+      }
+      if (fallback) {
+        return document.querySelector<HTMLElement>(fallback);
+      }
+      return primary;
+    };
+
+    const highlightElement = (
+      selector: string,
+      tone: 'cyan' | 'pass' | 'alert' = 'cyan',
+      fallback?: string,
+    ) => {
+      clearHighlight();
+      const target = pickVisibleTarget(selector, fallback);
+      if (!target) return null;
+      activeHighlight = target;
+      target.classList.add('qa-spotlight');
+      target.dataset.spotlightTone = tone;
+
+      const rect = target.getBoundingClientRect();
+      const inView = rect.top >= 80 && rect.bottom <= window.innerHeight - 40;
+      if (!inView) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      target.addEventListener('click', () => clearHighlight(), { once: true });
+      return target;
+    };
+
+    const updateTourButtons = () => {
+      const inTour = tourIndex >= 0 && tourIndex < FULL_TOUR.length;
+      backBtn.hidden = !inTour || tourIndex === 0;
+      stopBtn.hidden = !inTour;
+      cheerBtn.hidden = inTour;
+
+      if (!inTour) {
+        tourBtn.textContent = 'Full tour';
+        return;
+      }
+
+      const nextStep = FULL_TOUR[tourIndex + 1];
+      if (!nextStep) {
+        tourBtn.textContent = 'Finish ✓';
+      } else if (nextStep.path !== path) {
+        const destLabel = nextStep.path === '/cv' ? 'CV' : nextStep.path === '/games' ? 'Games' : 'Home';
+        tourBtn.textContent = `Open ${destLabel} →`;
+      } else {
+        tourBtn.textContent = `Next (${tourIndex + 1}/${FULL_TOUR.length}) →`;
+      }
+    };
+
+    const endTour = (showWrapMessage = false) => {
+      tourIndex = -1;
+      saveTourStep(null);
+      clearHighlight();
+      updateTourButtons();
+      if (showWrapMessage) {
+        say({
+          message: 'Full tour complete! Explore freely—or click me anytime to restart the tour or get a game hint.',
+          mood: 'pass',
+          pose: 'celebrate',
+          ttl: 3000,
+        });
+      }
+    };
+
+    const goToTourStep = (index: number) => {
+      if (index < 0 || index >= FULL_TOUR.length) {
+        endTour(true);
+        return;
+      }
+      const step = FULL_TOUR[index];
+      saveTourStep(index);
+
+      if (step.path !== path) {
+        window.location.href = step.path;
+        return;
+      }
+
+      tourIndex = index;
+      setOpen(true, false);
+      updateTourButtons();
+      window.clearTimeout(revertTimer);
+      msgEl.textContent = step.message;
+      const mood = step.mood ?? 'scan';
+      setMoodPose(mood, step.pose ?? 'point-left');
+      highlightElement(
+        step.selector,
+        mood === 'pass' ? 'pass' : mood === 'alert' ? 'alert' : 'cyan',
+        step.fallbackSelector,
+      );
+    };
+
+    const setOpen = (open: boolean, persist = true) => {
+      root.dataset.open = String(open);
+      bubble.hidden = !open;
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        tourIndex = -1;
+        saveTourStep(null);
+        clearHighlight();
+        updateTourButtons();
+      }
+      if (persist) {
+        try {
+          sessionStorage.setItem('mr-guide-open', String(open));
+        } catch {}
+      }
+    };
+
+    const say = (detail: GuideEventDetail) => {
+      window.clearTimeout(revertTimer);
+      if (detail.open) setOpen(true, false);
+      if (detail.message) msgEl.textContent = detail.message;
+
+      const mood: GuideMood = detail.mood ?? 'happy';
+      const pose: GuidePose = detail.pose ?? (detail.selector ? 'point-left' : 'idle');
+      setMoodPose(mood, pose);
+
+      if (detail.selector) {
+        highlightElement(
+          detail.selector,
+          detail.tone ?? (mood === 'alert' ? 'alert' : mood === 'pass' ? 'pass' : 'cyan'),
+        );
+      } else {
+        clearHighlight();
+      }
+
+      if (detail.ttl && detail.ttl > 0) {
+        revertTimer = window.setTimeout(() => {
+          setMoodPose('happy', 'idle');
+        }, detail.ttl);
+      }
+    };
+
+    if (isGamePage) {
+      hintBtn.hidden = false;
+      msgEl.textContent =
+        'Ready to test? Click "Hint" anytime and I’ll highlight a clue—or start the Full tour across all pages!';
+    } else if (isGamesGallery) {
+      msgEl.textContent =
+        'Welcome to the QA Arcade! Pick any game for live hints, or click "Full tour" to walk the whole portfolio.';
+    } else if (path === '/cv') {
+      msgEl.textContent =
+        'Viewing Mohamed’s CV. Click "Full tour" to walk through contact, PDF print, experience, certifications, and games!';
+    } else {
+      msgEl.textContent =
+        'Hi! I’m R-01. Click "Full tour" and I’ll guide you across Home, Header links, Projects, CV, and Games!';
+    }
+
+    tourBtn.addEventListener('click', () => {
+      if (tourIndex < 0) {
+        // Start from the first step on the current page (or Step 0 on Home)
+        const startHere = FULL_TOUR.findIndex((s) => s.path === path);
+        goToTourStep(startHere >= 0 ? startHere : 0);
+        return;
+      }
+      if (tourIndex + 1 >= FULL_TOUR.length) {
+        endTour(true);
+        return;
+      }
+      goToTourStep(tourIndex + 1);
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (tourIndex > 0) goToTourStep(tourIndex - 1);
+    });
+
+    stopBtn.addEventListener('click', () => {
+      endTour(false);
+      say({
+        message: 'Tour paused. Click "Full tour" anytime to pick it back up!',
+        mood: 'happy',
+        pose: 'wave',
+        ttl: 2200,
+      });
+    });
+
+    hintBtn.addEventListener('click', () => {
+      endTour(false);
+      setMoodPose('scan', 'think');
+      window.dispatchEvent(new CustomEvent('qa-guide-hint-request'));
+    });
+
+    cheerBtn.addEventListener('click', () => {
+      clearHighlight();
+      const acts: { message: string; mood: GuideMood; pose: GuidePose }[] = [
+        { message: 'Hey there! Sensors online and ready to guide you.', mood: 'happy', pose: 'wave' },
+        { message: 'Whoa — defect radar triggered! Always check edge cases.', mood: 'alert', pose: 'alert' },
+        { message: 'All assertions green! Build verified and passing.', mood: 'pass', pose: 'celebrate' },
+      ];
+      const next = acts[actCycle % acts.length];
+      actCycle += 1;
+      say({ ...next, ttl: 2600 });
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      const next = root.dataset.open !== 'true';
+      setOpen(next);
+      if (next) {
+        setMoodPose('happy', 'wave');
+        revertTimer = window.setTimeout(() => setMoodPose('happy', 'idle'), 1800);
+      }
+    });
+
+    collapseBtn.addEventListener('click', () => {
+      setOpen(false);
+      setMoodPose('happy', 'idle');
+    });
+
+    window.addEventListener('qa-guide', (event) => {
+      const detail = (event as CustomEvent<GuideEventDetail>).detail;
+      if (detail) say(detail);
+    });
+
+    // Resume an in-progress cross-page tour if the step matches this page!
+    const pendingStep = readTourStep();
+    if (pendingStep !== null && FULL_TOUR[pendingStep]?.path === path) {
+      window.setTimeout(() => goToTourStep(pendingStep), 260);
+    } else {
+      if (pendingStep !== null) saveTourStep(null);
+      updateTourButtons();
+      let saved: string | null = null;
+      try {
+        saved = sessionStorage.getItem('mr-guide-open');
+      } catch {}
+
+      if (saved === 'true') {
+        setOpen(true, false);
+      } else if (saved === 'false') {
+        setOpen(false, false);
+      } else if (isGamePage) {
+        setOpen(true, false);
+        setMoodPose('happy', 'wave');
+        revertTimer = window.setTimeout(() => setMoodPose('happy', 'idle'), 1600);
+      } else {
+        setOpen(false, false);
+      }
+    }
+  }
+</script>

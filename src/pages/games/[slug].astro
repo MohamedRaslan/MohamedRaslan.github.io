@@ -16,11 +16,11 @@ const COMPONENTS: Record<string, any> = {
 export function getStaticPaths() {
   return games.map((game, index) => ({
     params: { slug: game.slug },
-    props: { game, next: games[(index + 1) % games.length] },
+    props: { game, index, next: games[(index + 1) % games.length] },
   }));
 }
 
-const { game, next } = Astro.props;
+const { game, index, next } = Astro.props;
 const Board = COMPONENTS[game.slug];
 ---
 
@@ -28,7 +28,7 @@ const Board = COMPONENTS[game.slug];
   <div class="container">
     <header class="page-head">
       <a class="back-link" href="/games/">← All games</a>
-      <span class="eyebrow" data-reveal>{game.name}</span>
+      <span class="eyebrow" data-reveal>Game 0{index + 1} · QA Arcade</span>
       <h1 data-reveal style="--reveal-delay:60ms">{game.name}</h1>
       <p data-reveal style="--reveal-delay:120ms">{game.teaches}</p>
     </header>
@@ -63,7 +63,8 @@ const Board = COMPONENTS[game.slug];
 
 <style>
   .back-link {
-    display: inline-block;
+    display: block;
+    width: fit-content;
     margin-bottom: 14px;
     font-family: var(--font-mono);
     font-size: 11.5px;
@@ -83,7 +84,7 @@ const Board = COMPONENTS[game.slug];
     font-size: 10.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-cyan);
+    color: var(--color-cyan-text);
   }
   .how-to ol {
     margin: 10px 0 0;

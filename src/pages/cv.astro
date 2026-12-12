@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { cv, showsAnyOrganisation } from '../data/cv';
+import { cv } from '../data/cv';
+import { getCollection } from 'astro:content';
+
+const featuredProjects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
 
 const dateRange = (start: string, end: string) =>
   start && end ? `${start} – ${end}` : start || end;
@@ -30,7 +35,7 @@ const kindLabel: Record<string, string> = {
     <header class="page-head">
       <span class="eyebrow">Curriculum vitae</span>
       <h1>{cv.name}</h1>
-      <p style="color:var(--color-cyan); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;">
+      <p style="color:var(--color-cyan-text); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;">
         {cv.headline}
       </p>
       <p class="cv-cred">{cv.credentials}</p>
@@ -155,14 +160,15 @@ const kindLabel: Record<string, string> = {
 
         <section class="cv-block">
           <h2>Projects</h2>
-          <p style="font-size:14px;">
-            <a href="/projects/pytest-qatouch/" style="color:var(--color-cyan);">pytest-qatouch</a>
-            · a pytest plugin that uploads automation results to a test case management system.
-          </p>
-          <p style="font-size:14px; margin-top:8px;">
-            <a href="/projects/utasks/" style="color:var(--color-cyan);">UTasks</a>
-            · a Todoist clone built for practising testing and test automation.
-          </p>
+          {featuredProjects.map((project, index) => (
+            <p style={`font-size:14px;${index > 0 ? ' margin-top:8px;' : ''}`}>
+              <a href={`/projects/${project.id}/`} style="color:var(--color-cyan-text); font-weight:600;">
+                {project.data.title}
+              </a>
+              {' · '}
+              {project.data.summary}
+            </p>
+          ))}
         </section>
       </div>
     </div>
