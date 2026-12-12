@@ -3,8 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CompanionStage from '../components/CompanionStage.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
-import { cv } from '../data/cv';
-import OpenSource from '../components/OpenSource.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
@@ -76,27 +74,5 @@ const person = {
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
     </div>
 
-    <div class="section-label" data-reveal>Open source</div>
-    <OpenSource />
-
-    <div class="section-label" data-reveal>Curriculum vitae</div>
-    <section class="home-cv" id="cv">
-      <div class="home-cv-main" data-reveal>
-        <h2 class="home-cv-title">{cv.headline}</h2>
-        <p class="cv-cred">{cv.credentials}</p>
-        <p class="home-cv-lede">{cv.summary[0]}</p>
-        <ul class="home-cv-roles">
-          {cv.roles.slice(0, 3).map((role) => (
-            <li>
-              <span class="role-title">{role.title}</span>
-              <span class="role-when">{role.showOrganisation ? `${role.organisation} · ` : ''}{role.start} – {role.end}</span>
-            </li>
-          ))}
-        </ul>
-        <div class="cv-actions">
-          <a class="btn btn-primary" href="/cv/">Open the full CV →</a>
-        </div>
-      </div>
-    </section>
   </div>
 </BaseLayout>
