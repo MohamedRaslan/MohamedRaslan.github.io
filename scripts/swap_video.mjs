@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 760, height: 560 }, recordVideo: { dir: '/tmp/swapvid', size: { width: 760, height: 560 } } });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' });
+await page.evaluate(() => document.getElementById('companion-stage').scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(1200);
+await page.click('[data-simulate-bug]');
+await page.waitForTimeout(1500);
+await ctx.close();
+await browser.close();
+console.log('swap video done');

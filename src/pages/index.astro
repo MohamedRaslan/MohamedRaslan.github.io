@@ -29,6 +29,8 @@ const person = {
 
 <BaseLayout title="Mohamed Raslan — Software Test Automation Engineer" description={description}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <link slot="head" rel="preload" as="image" href="/assets/humanoid-alert.png" />
+  <link slot="head" rel="preload" as="image" href="/assets/drone-alert.png" />
 
   <div class="container">
     <section class="hero">
@@ -61,11 +63,11 @@ const person = {
         <CompanionStage />
         <div class="stage-hint">
           <button class="btn btn-ghost btn-sm" type="button" data-simulate-bug>
-            ⚡ Simulate Bug Catch
+            Run the suite
           </button>
           <span class="stage-caption" data-stage-caption data-state="idle">
             <span class="status-dot" aria-hidden="true"></span>
-            <span data-caption-text>Idle hover · companions breathe, pointer drives depth</span>
+            <span data-caption-text>Ready. Nothing is running.</span>
           </span>
         </div>
       </div>
