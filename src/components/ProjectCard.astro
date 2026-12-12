@@ -13,8 +13,6 @@ const { title, summary, tags, icon, categoryLabel } = project.data;
 <a
   class="project-card"
   href={`/projects/${project.id}/`}
-  data-reveal
-  style={`--reveal-delay:${delay}ms`}
 >
   <img class="icon" src={icon} alt="" width="44" height="44" loading="lazy" />
   <span class="eyebrow">{categoryLabel}</span>
