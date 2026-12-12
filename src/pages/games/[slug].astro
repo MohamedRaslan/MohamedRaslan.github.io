@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { games } from '../../data/games';
+import BugHunt from '../../components/games/BugHunt.astro';
+import FlakyOrReal from '../../components/games/FlakyOrReal.astro';
+import BoundaryBreaker from '../../components/games/BoundaryBreaker.astro';
+import AssertIt from '../../components/games/AssertIt.astro';
+
+const COMPONENTS: Record<string, any> = {
+  'bug-hunt': BugHunt,
+  'flaky-or-real': FlakyOrReal,
+  'boundary-breaker': BoundaryBreaker,
+  'assert-it': AssertIt,
+};
+
+export function getStaticPaths() {
+  return games.map((game, index) => ({
+    params: { slug: game.slug },
+    props: { game, next: games[(index + 1) % games.length] },
+  }));
+}
+
+const { game, next } = Astro.props;
+const Board = COMPONENTS[game.slug];
+---
+
+<BaseLayout title={`${game.name} · Games`} description={game.tagline}>
+  <div class="container">
+    <header class="page-head">
+      <a class="back-link" href="/games/">← All games</a>
+      <span class="eyebrow" data-reveal>{game.name}</span>
+      <h1 data-reveal style="--reveal-delay:60ms">{game.name}</h1>
+      <p data-reveal style="--reveal-delay:120ms">{game.teaches}</p>
+    </header>
+
+    <div class="how-to" data-reveal>
+      <span class="how-label">How to play</span>
+      <ol>
+        {game.how.map((line) => <li>{line}</li>)}
+      </ol>
+    </div>
+
+    <Board />
+
+    <nav class="game-nav">
+      <a class="btn btn-ghost btn-sm" href="/games/">← All games</a>
+      <a class="btn btn-ghost btn-sm" href={`/games/${next.slug}/`}>Next: {next.name} →</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* the page already names the game and explains it, so the board drops its
+     own title block and keeps only the score */
+  .container > .game-card .game-head > div:first-child {
+    display: none;
+  }
+  .container > .game-card .game-head {
+    justify-content: flex-end;
+    padding-bottom: 4px;
+  }
+</style>
+
+<style>
+  .back-link {
+    display: inline-block;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-meta);
+    text-decoration: none;
+  }
+  .back-link:hover { color: var(--color-cyan); }
+  .how-to {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    background: rgba(56, 189, 248, 0.06);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+  }
+  .how-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-cyan);
+  }
+  .how-to ol {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 5px;
+    font-size: 13.5px;
+    color: var(--color-body);
+  }
+  .game-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 26px 0 40px;
+  }
+</style>

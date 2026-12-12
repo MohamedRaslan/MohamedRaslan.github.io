@@ -2368,6 +2368,17 @@ html[data-reduced="true"] .stage * {
   margin-top: 20px;
 }
 
+/* keep the footer at the bottom on short pages */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#main {
+  flex: 1 0 auto;
+}
+
 /* ------------------------------------------------------------------
    Games - shared shell used by every game component
    ------------------------------------------------------------------ */

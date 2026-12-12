@@ -2,6 +2,7 @@
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/games', label: 'Games' },
   { href: '/cv', label: 'CV' },
 ];
 const isActive = (href: string) =>

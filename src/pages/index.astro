@@ -4,10 +4,6 @@ import CompanionStage from '../components/CompanionStage.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { cv } from '../data/cv';
-import BugHunt from '../components/games/BugHunt.astro';
-import FlakyOrReal from '../components/games/FlakyOrReal.astro';
-import BoundaryBreaker from '../components/games/BoundaryBreaker.astro';
-import AssertIt from '../components/games/AssertIt.astro';
 import OpenSource from '../components/OpenSource.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -78,14 +74,6 @@ const person = {
     <div class="section-label" data-reveal>Featured projects (04)</div>
     <div class="grid-4">
       {projects.map((project, index) => <ProjectCard project={project} delay={index * 90} />)}
-    </div>
-
-    <div class="section-label" data-reveal>Games (04)</div>
-    <div class="games-stack">
-      <BugHunt />
-      <FlakyOrReal />
-      <BoundaryBreaker />
-      <AssertIt />
     </div>
 
     <div class="section-label" data-reveal>Open source</div>
