@@ -2285,3 +2285,51 @@ html[data-reduced="true"] .stage * {
     height: 220px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Home CV section
+   ------------------------------------------------------------------ */
+.home-cv {
+  border: 1px solid var(--hairline-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.55), rgba(9, 13, 22, 0.35));
+  padding: 26px 26px 24px;
+}
+
+.home-cv-title {
+  font-size: clamp(22px, 2.4vw, 30px);
+  letter-spacing: -0.01em;
+}
+
+.home-cv-lede {
+  margin-top: 12px;
+  max-width: 68ch;
+  color: var(--color-body);
+}
+
+.home-cv-roles {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.home-cv-roles li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-meta);
+}
+
+.home-cv-roles .role-title {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.home-cv .cv-actions {
+  margin-top: 20px;
+}

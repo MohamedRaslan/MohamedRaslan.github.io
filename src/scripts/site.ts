@@ -29,28 +29,8 @@ themeBtn?.addEventListener('click', () => {
 paintThemeButton();
 
 /* -------------------------------------------------------- reduce motion */
-const reduceBtn = document.querySelector<HTMLButtonElement>('[data-reduce-toggle]');
-
-function paintReduceButton() {
-  if (!reduceBtn) return;
-  reduceBtn.setAttribute('aria-pressed', String(root.getAttribute('data-reduced') === 'true'));
-}
-
-function setReduced(value: boolean) {
-  root.setAttribute('data-reduced', String(value));
-  try {
-    localStorage.setItem('mr-reduced', String(value));
-  } catch {
-    /* storage unavailable */
-  }
-  paintReduceButton();
-  window.dispatchEvent(new CustomEvent('motionpref', { detail: { reduced: value } }));
-}
-
-reduceBtn?.addEventListener('click', () => {
-  setReduced(root.getAttribute('data-reduced') !== 'true');
-});
-paintReduceButton();
+/* There is no toggle: the site honours prefers-reduced-motion on its own. */
+const reduceBtn = null as HTMLButtonElement | null;
 
 /* --------------------------------------------------------------- drawer */
 const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
