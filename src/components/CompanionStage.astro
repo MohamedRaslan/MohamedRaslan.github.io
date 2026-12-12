@@ -145,11 +145,12 @@ const { class: className = '' } = Astro.props;
 
     const DURATION: Record<StageState, number> = { idle: 1500, scan: 1900, bug: 2000, pass: 2200 };
 
+    // One short line per state: the caption block must never change height.
     const COPY: Record<StageState, string> = {
-      idle: 'Idle hover · companions breathe, pointer drives depth',
-      scan: 'Active scan · the cone sweeps the card',
-      bug: 'Bug spotted · DEFECT DETECTED · the arm pushes the card aside',
-      pass: 'Verified pass · emerald green · cycle restarts',
+      idle: 'Ready. Nothing is running.',
+      scan: 'Running. The drone scans the card.',
+      bug: 'Failed. A defect was found on the card.',
+      pass: 'Passed. The card is verified.',
     };
 
     const reduced = () => document.documentElement.getAttribute('data-reduced') === 'true';
@@ -206,31 +207,33 @@ const { class: className = '' } = Astro.props;
       const outgoing = toAlert ? happy : alertSprites;
       const incoming = toAlert ? alertSprites : happy;
 
-      outgoing.forEach((el, index) => {
+      // A pair never crossfades: the outgoing sprite is fully gone before the
+      // incoming one starts to appear, so both are never visible at once.
+      const OUT_MS = 140;
+
+      outgoing.forEach((el) => {
         if (!animated) {
           el.style.opacity = '0';
           el.style.transform = 'none';
           return;
         }
-        // opacity only: the sprite's box must never change size
-        animate(el, { opacity: [1, 0] }, { duration: 0.11, delay: index * 0.05, ease: [0.4, 0, 1, 1] });
+        animate(el, { opacity: [1, 0] }, { duration: OUT_MS / 1000, ease: 'linear' });
       });
 
-      incoming.forEach((el, index) => {
+      incoming.forEach((el) => {
         if (!animated) {
           el.style.opacity = '1';
           el.style.transform = 'none';
           return;
         }
-        // a spring in, staggered so the humanoid and the drone do not move as one block
-        // a spring settle in y only, staggered so the humanoid and the drone do not move as one block
+        // starts only after the outgoing sprite has reached zero opacity
         animate(
           el,
-          { opacity: [0, 1], y: [12, -2, 0] },
+          { opacity: [0, 1], y: [8, 0] },
           {
-            duration: toAlert ? 0.4 : 0.46,
-            delay: index * 0.075,
-            ease: toAlert ? [0.34, 1.56, 0.64, 1] : [0.22, 1, 0.36, 1],
+            duration: 0.34,
+            delay: OUT_MS / 1000,
+            ease: [0.22, 1, 0.36, 1],
           },
         );
       });
@@ -393,33 +396,34 @@ const { class: className = '' } = Astro.props;
       }
 
       if (captionText) captionText.textContent = COPY[next];
-
-      window.clearTimeout(timer);
-      if (!reduced()) {
-        timer = window.setTimeout(() => advance(), DURATION[next]);
-      }
     }
 
-    function advance() {
-      const order: StageState[] = ['idle', 'scan', 'bug', 'pass'];
-      const index = order.indexOf(current);
-      const next = order[(index + 1) % order.length] ?? 'idle';
-      apply(next);
+    // There is no auto-cycle: the stage never changes state on its own and
+    // nothing on the page runs on a timer. Only a press moves it.
+
+    // One press runs the suite once: the drone scans, the run fails on the
+    // defect, the fix verifies, and the stage stops on the result.
+    let running = false;
+
+    function runSuite() {
+      if (running) return;
+      running = true;
+      apply('scan');
+      window.setTimeout(() => apply('bug'), 900);
+      window.setTimeout(() => apply('pass'), 2400);
+      window.setTimeout(() => {
+        running = false;
+      }, 3200);
     }
 
-    function simulateBug() {
-      if (current === 'bug') return;
-      apply('bug');
-    }
-
-    stage.addEventListener('click', simulateBug);
+    stage.addEventListener('click', runSuite);
     stage.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        simulateBug();
+        runSuite();
       }
     });
-    simulate?.addEventListener('click', simulateBug);
+    simulate?.addEventListener('click', runSuite);
 
     /* 2.5D pointer parallax: each layer moves at its own depth */
     stage.addEventListener('pointermove', (event) => {
