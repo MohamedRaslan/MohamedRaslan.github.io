@@ -33,15 +33,15 @@ const kindLabel: Record<string, string> = {
       <p style="color:var(--color-cyan); font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; margin-top:8px;" data-reveal>
         {cv.headline}
       </p>
-      <div class="cv-actions" data-reveal style="--reveal-delay:120ms">
-        <button class="btn btn-primary" type="button" data-print>Print / Save as PDF</button>
-        <a class="btn btn-ghost" href={cv.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn btn-ghost" href={cv.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a class="btn btn-ghost" href={`mailto:${cv.email}`}>{cv.email}</a>
-      </div>
-      <p class="mono" style="margin-top:14px; text-transform:none; letter-spacing:0.02em; font-size:12px;" data-reveal>
-        {cv.phone}
+      <p class="cv-cred" data-reveal style="--reveal-delay:90ms">{cv.credentials}</p>
+      <p class="cv-contact" data-reveal style="--reveal-delay:120ms">
+        <a href={`mailto:${cv.email}`}>{cv.email}</a>
+        <a href={cv.linkedin} target="_blank" rel="noopener noreferrer">linkedin.com/in/mohamedalyraslan</a>
+        <a href={cv.github} target="_blank" rel="noopener noreferrer">github.com/MohamedRaslan</a>
       </p>
+      <div class="cv-actions" style="margin-top:16px;">
+        <button class="btn btn-primary" type="button" data-print>Print / Save as PDF</button>
+      </div>
     </header>
 
     <div class="cv-layout">

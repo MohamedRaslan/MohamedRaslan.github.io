@@ -690,7 +690,7 @@ img {
 
 .card-cell-bottom {
   top: 318px;
-  left: 196px;
+  left: 150px;
   width: 196px;
   height: 90px;
   z-index: 39;
@@ -1360,6 +1360,34 @@ img {
   margin-top: 2px;
 }
 
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--color-meta);
+}
+
+.cv-contact a {
+  color: var(--color-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.cv-contact a:hover {
+  border-bottom-color: currentColor;
+}
+
+.cv-contact .sep {
+  color: var(--color-meta);
+  opacity: 0.6;
+}
+
 .cv-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1732,43 +1760,6 @@ html[data-reduced="true"] [data-reveal]:not(.is-in) {
   .grid-4 {
     grid-template-columns: 1fr;
   }
-  .stage {
-    height: 430px;
-  }
-  .layer-humanoid {
-    width: 205px;
-    height: 255px;
-  }
-  .layer-drone {
-    width: 172px;
-    height: 143px;
-    left: 178px;
-  }
-  .layer-arm {
-    width: 210px;
-    height: 210px;
-  }
-  .card-cell-top {
-    left: 168px;
-    top: 140px;
-    width: 168px;
-  }
-  .card-cell-bottom {
-    left: 176px;
-    top: 272px;
-    width: 168px;
-  }
-  .card-pill {
-    font-size: 9px;
-    letter-spacing: 0.03em;
-    padding: 0 5px;
-  }
-  .scanner-beam {
-    left: 168px;
-    top: 120px;
-    width: 190px;
-    height: 200px;
-  }
 }
 
 /* ------------------------------------------------------------------
@@ -1814,6 +1805,25 @@ html[data-reduced="true"] .stage * {
   body {
     font-size: 10.5pt;
     line-height: 1.45;
+  }
+
+  .cv-contact {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0 10pt;
+    margin: 6pt 0 0 !important;
+    font-size: 10pt;
+    color: #111 !important;
+  }
+
+  .cv-contact a {
+    color: #111 !important;
+    border: 0 !important;
+  }
+
+  .cv-contact .sep {
+    color: #999 !important;
+    opacity: 1;
   }
 
   /* the site chrome never prints */
@@ -1999,10 +2009,10 @@ html[data-reduced="true"] .stage * {
 
 .arm-state {
   position: absolute;
-  right: -4px;
+  right: -8px;
   bottom: 6px;
-  width: 250px;
-  height: 250px;
+  width: 235px;
+  height: 235px;
   transform-origin: 65% 90%;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2017,6 +2027,8 @@ html[data-reduced="true"] .stage * {
 .arm-state .layer-arm {
   right: 0;
   bottom: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .role-meta {
@@ -2206,5 +2218,67 @@ html[data-reduced="true"] .stage * {
   }
   .snippet ol {
     padding-right: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Companion stage - compact composition for narrow screens.
+   Cards sit fully inside the rounded bounds and above the arm, so no
+   card is clipped and no card text is ever covered.
+   ------------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .stage {
+    height: 430px;
+  }
+  .layer-humanoid {
+    width: 168px;
+    height: 209px;
+    left: 0;
+    bottom: 0;
+  }
+  .layer-drone {
+    width: 132px;
+    height: 110px;
+    left: 166px;
+    top: 30px;
+  }
+  .card-cell-top {
+    left: 150px;
+    top: 144px;
+    width: 160px;
+    height: 100px;
+    z-index: 60;
+  }
+  .card-cell-bottom {
+    left: 150px;
+    top: 264px;
+    width: 160px;
+    height: 88px;
+    z-index: 60;
+  }
+  .card-pill {
+    height: 24px;
+    line-height: 22px;
+    padding: 0 4px;
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+  }
+  .arm-state {
+    right: -8px;
+    bottom: 0;
+    width: 168px;
+    height: 168px;
+  }
+  .scanner-beam {
+    left: 140px;
+    top: 108px;
+    width: 168px;
+    height: 180px;
+  }
+  .stage-bloom {
+    left: 60px;
+    top: 90px;
+    width: 240px;
+    height: 220px;
   }
 }

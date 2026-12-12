@@ -56,9 +56,9 @@ export interface CvLanguage {
 export interface Cv {
   name: string;
   headline: string;
+  credentials: string;
   roleNote: string;
   email: string;
-  phone: string;
   github: string;
   linkedin: string;
   summary: string[];
@@ -74,10 +74,10 @@ export const cv: Cv = {
   name: 'Mohamed Raslan',
   // His own LinkedIn headline, as-is. It names the employer: if employer names
   // are ever suppressed on the public site, this is the one line to edit.
-  headline: 'Software Test Automation Engineer @ Atomica AI | ISTQB CTFL, CTFL-AT, CTFL-MAT',
+  headline: 'Software Test Automation Engineer',
+  credentials: 'ISTQB CTFL · CTFL-AT · CTFL-MAT',
   roleNote: 'Testing Team Lead',
   email: 'mohamedraslang@gmail.com',
-  phone: '+201018401225',
   github: 'https://github.com/MohamedRaslan',
   linkedin: 'https://www.linkedin.com/in/mohamedalyraslan',
 

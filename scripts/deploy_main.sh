@@ -24,7 +24,11 @@ git -c user.name="Mohamed Raslan" -c user.email="mohamedraslang@gmail.com" \
   both sprites of a pair are always in the DOM, absolutely positioned and
   object-fit contain, so the swap is opacity plus a y settle only. The cards sit
   in fixed cells with a fixed height and a no-wrap pill, and the arm swings on an
-  inner rotor inside a fixed slot. Nothing in the stage can change size."
+  inner rotor inside a fixed slot. Nothing in the stage can change size.
+- Stage composition: cards sit inside the rounded bounds at every width and the
+  arm can no longer cover card text; a compact layout takes over under 720px.
+- CV: contact strip is email, LinkedIn and GitHub (phone removed), headline is
+  the role alone with the ISTQB credentials on their own line."
 SHA="$(git rev-parse --short HEAD)"
 echo "== pushed sha $SHA"
 
