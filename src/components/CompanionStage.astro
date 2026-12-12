@@ -180,9 +180,9 @@ const { class: className = '' } = Astro.props;
       // A pair never crossfades: the outgoing sprite is fully gone before the
       // incoming one starts to appear, so both are never visible at once. The
       // gap is a single eased fade-through, with no translate, so nothing jumps.
-      const OUT_MS = 210;
-      const GAP_MS = 40;
-      const IN_MS = 280;
+      const OUT_MS = 320;
+      const GAP_MS = 70;
+      const IN_MS = 460;
 
       outgoing.forEach((el) => {
         if (!animated) {
@@ -221,7 +221,7 @@ const { class: className = '' } = Astro.props;
       animate(
         bloom,
         { opacity: [0, peak, peak * 0.42], scale: [0.72, 1.1, 1] },
-        { duration: 0.62, ease: [0.16, 1, 0.3, 1] },
+        { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
       );
     }
 
@@ -251,9 +251,9 @@ const { class: className = '' } = Astro.props;
       beam.style.transform = 'rotate(-24deg)';
       sweep = animate(
         beam,
-        { opacity: [0, 0.92], rotate: [-24, 24] },
+        { opacity: [0, 1], rotate: [-26, 26] },
         {
-          duration: 2.4,
+          duration: 3.6,
           ease: 'easeInOut',
           repeat: Infinity,
           repeatType: 'mirror',
@@ -278,7 +278,7 @@ const { class: className = '' } = Astro.props;
         return;
       }
       // hold the current angle and fade out where it is, so the cone never snaps
-      animate(beam, { opacity: 0 }, { duration: 0.34, ease: 'easeOut' });
+      animate(beam, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' });
     }
 
     /* ----------------------------------------------------------- states */
@@ -313,7 +313,7 @@ const { class: className = '' } = Astro.props;
                 ? 'UTasks // SCANNING'
                 : 'UTasks // READY';
         if (animated && state !== 'idle') {
-          animate(pill, { opacity: [0.62, 1] }, { duration: 0.26, ease: 'easeOut' });
+          animate(pill, { opacity: [0.62, 1] }, { duration: 0.42, ease: 'easeOut' });
         }
       };
 
@@ -329,7 +329,7 @@ const { class: className = '' } = Astro.props;
             animate(
               cardTop,
               { x: [0, 12], y: [0, -12], rotate: [0, 3] },
-              { duration: 0.5, ease: EASE },
+              { duration: 0.8, ease: EASE },
             );
           } else {
             cardTop.style.transform = 'translate3d(12px, -12px, 0) rotate(3deg)';
@@ -342,15 +342,15 @@ const { class: className = '' } = Astro.props;
         setMarker('verified');
         if (cardTop) {
           if (animated) {
-            animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.5, ease: EASE });
+            animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.8, ease: EASE });
           } else {
             cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
           }
         }
         if (check && checkPath) {
           if (animated) {
-            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.34, ease: EASE });
-            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.4, delay: 0.1, ease: 'easeOut' });
+            animate(check, { opacity: [0, 1], scale: [0.72, 1] }, { duration: 0.52, ease: EASE });
+            animate(checkPath, { strokeDashoffset: [1, 0] }, { duration: 0.62, delay: 0.14, ease: 'easeOut' });
           } else {
             check.style.opacity = '1';
             checkPath.style.strokeDashoffset = '0';
@@ -362,15 +362,15 @@ const { class: className = '' } = Astro.props;
         setPill(next);
         if (wasState === 'bug' || wasState === 'pass') swapSprites(false, animated);
         if (cardTop) {
-          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.45, ease: EASE });
+          if (animated) animate(cardTop, { x: 0, y: 0, rotate: 0 }, { duration: 0.75, ease: EASE });
           else cardTop.style.transform = 'translate3d(0,0,0) rotate(0deg)';
         }
         if (bloom) {
-          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.34, ease: 'easeOut' });
+          if (animated) animate(bloom, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' });
           else bloom.style.opacity = '0';
         }
         if (check) {
-          if (animated) animate(check, { opacity: 0 }, { duration: 0.24, ease: 'easeOut' });
+          if (animated) animate(check, { opacity: 0 }, { duration: 0.4, ease: 'easeOut' });
           else check.style.opacity = '0';
         }
         if (next === 'scan') {
